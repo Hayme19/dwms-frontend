@@ -117,7 +117,11 @@
                 }</td>
                 <td>${tx.txType === 'deposit' ? '+' : '-'}ETB ${formatMoney(tx.amount)}</td>
                 <td>${tx.paymentMethod}</td>
-                <td>${tx.accountDetails || (tx.receiptImage ? `<a href="${tx.receiptImage.url}" target="_blank" class="btn btn-sm btn-outline">View Receipt</a>` : 'N/A')}</td>
+                <td>${
+                  tx.txType === 'withdrawal'
+                    ? `<small><b>CBE:</b> ${tx.cbeAccountNumber || '—'}<br><b>Holder:</b> ${tx.cbeAccountHolder || '—'}</small>`
+                    : (tx.receiptImage ? `<a href="${tx.receiptImage.url}" target="_blank" class="btn btn-sm btn-outline">View Receipt</a>` : 'N/A')
+                }</td>
                 <td>${statusBadge(tx.status)}</td>
                 <td>${tx.adminNotes || '-'}</td>
                 <td>${formatDate(tx.createdAt)}</td>
