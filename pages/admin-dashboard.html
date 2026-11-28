@@ -18,7 +18,7 @@
         <a href="admin-withdrawals.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Withdrawals</a>
         <a href="admin-customers.html" class="nav-link"><i class="fas fa-users"></i> Customers</a>
         <span class="user-badge" id="user-name-badge">...</span>
-        <button class="nav-link logout logout-btn" style="border:none; background:none; cursor:pointer;">
+        <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
           <i class="fas fa-sign-out-alt"></i> Logout
         </button>
       </nav>
@@ -29,24 +29,101 @@
     <div class="container">
       <div id="alert-container"></div>
 
-      <!-- Stats -->
+      <!-- Main Stat Cards -->
       <div class="dashboard-grid">
+
+        <!-- Total Customers -->
         <div class="stat-card">
           <div class="stat-icon primary"><i class="fas fa-users"></i></div>
-          <div class="stat-content"><h3 id="stat-customers">-</h3><p>Total Customers</p></div>
+          <div class="stat-content">
+            <h3 id="stat-customers">—</h3>
+            <p>Total Customers</p>
+          </div>
         </div>
+
+        <!-- Admin Total Deposit = Approved Deposits − Completed Withdrawals -->
         <div class="stat-card">
-          <div class="stat-icon success"><i class="fas fa-plus-circle"></i></div>
-          <div class="stat-content"><h3 id="stat-deposits">-</h3><p>Total Approved Deposits</p></div>
+          <div class="stat-icon success"><i class="fas fa-piggy-bank"></i></div>
+          <div class="stat-content">
+            <h3 id="stat-admin-deposit">—</h3>
+            <p>Total Deposit Balance</p>
+            <small style="color:var(--gray);font-size:.78rem;">Approved deposits − completed withdrawals</small>
+          </div>
         </div>
+
+        <!-- Admin Total Withdraw = Completed withdrawals only -->
         <div class="stat-card">
-          <div class="stat-icon info"><i class="fas fa-minus-circle"></i></div>
-          <div class="stat-content"><h3 id="stat-withdrawals">-</h3><p>Total Processed Withdrawals</p></div>
+          <div class="stat-icon info"><i class="fas fa-money-bill-wave"></i></div>
+          <div class="stat-content">
+            <h3 id="stat-admin-withdraw">—</h3>
+            <p>Total Withdrawn</p>
+            <small style="color:var(--gray);font-size:.78rem;">Sum of completed withdrawals</small>
+          </div>
         </div>
+
+        <!-- Pending Transactions -->
         <div class="stat-card">
           <div class="stat-icon warning"><i class="fas fa-hourglass-half"></i></div>
-          <div class="stat-content"><h3 id="stat-pending">-</h3><p>Pending Transactions</p></div>
+          <div class="stat-content">
+            <h3 id="stat-pending">—</h3>
+            <p>Pending Transactions</p>
+            <small style="color:var(--gray);font-size:.78rem;">Deposits + withdrawals awaiting review</small>
+          </div>
         </div>
+
+      </div>
+
+      <!-- Secondary stats row -->
+      <div class="dashboard-grid" style="margin-top:-8px;">
+        <div class="stat-card" style="border-left:4px solid var(--success);">
+          <div class="stat-icon success" style="width:40px;height:40px;font-size:1.1rem;">
+            <i class="fas fa-check"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="stat-approved-dep" style="font-size:1.3rem;">—</h3>
+            <p style="font-size:.82rem;">Approved Deposits</p>
+          </div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid var(--danger);">
+          <div class="stat-icon" style="background:#fee2e2;color:var(--danger);width:40px;height:40px;font-size:1.1rem;">
+            <i class="fas fa-times"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="stat-rejected-dep" style="font-size:1.3rem;">—</h3>
+            <p style="font-size:.82rem;">Rejected Deposits</p>
+          </div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid var(--primary);">
+          <div class="stat-icon primary" style="width:40px;height:40px;font-size:1.1rem;">
+            <i class="fas fa-check-double"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="stat-completed-wit" style="font-size:1.3rem;">—</h3>
+            <p style="font-size:.82rem;">Completed Withdrawals</p>
+          </div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid var(--warning);">
+          <div class="stat-icon warning" style="width:40px;height:40px;font-size:1.1rem;">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="stat-pending-wit" style="font-size:1.3rem;">—</h3>
+            <p style="font-size:.82rem;">Pending Withdrawals</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div style="display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap;">
+        <a href="admin-deposits.html" class="btn btn-primary">
+          <i class="fas fa-file-invoice-dollar"></i> Manage Deposits
+        </a>
+        <a href="admin-withdrawals.html" class="btn btn-outline">
+          <i class="fas fa-money-bill-wave"></i> Manage Withdrawals
+        </a>
+        <a href="admin-customers.html" class="btn btn-outline">
+          <i class="fas fa-users"></i> View Customers
+        </a>
       </div>
 
       <!-- Recent Activity + Audit Log -->
@@ -54,10 +131,6 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Recent Activity</span>
-            <div style="display:flex; gap:8px;">
-              <a href="admin-deposits.html" class="btn btn-sm btn-outline">Deposits</a>
-              <a href="admin-withdrawals.html" class="btn btn-sm btn-outline">Withdrawals</a>
-            </div>
           </div>
           <div class="card-body">
             <div id="recent-activity">
@@ -75,6 +148,7 @@
           </div>
         </div>
       </div>
+
     </div>
   </main>
 
@@ -96,34 +170,59 @@
 
     const { stats, recentDeposits, recentWithdrawals, auditLogs } = result.data;
 
+    // ── Main Stats ───────────────────────────────────────────────────────────
     document.getElementById('stat-customers').textContent = stats.totalCustomers;
-    document.getElementById('stat-deposits').textContent = 'ETB ' + formatMoney(stats.totalApprovedDeposits);
-    document.getElementById('stat-withdrawals').textContent = 'ETB ' + formatMoney(stats.totalProcessedWithdrawals);
-    document.getElementById('stat-pending').textContent = stats.pendingDeposits + stats.pendingWithdrawals;
 
-    // Recent activity
+    // Admin Total Deposit = Approved deposits − Completed withdrawals
+    document.getElementById('stat-admin-deposit').textContent =
+      'ETB ' + formatMoney(stats.adminTotalDeposit);
+
+    // Admin Total Withdraw = Completed withdrawals only
+    document.getElementById('stat-admin-withdraw').textContent =
+      'ETB ' + formatMoney(stats.adminTotalWithdraw);
+
+    document.getElementById('stat-pending').textContent =
+      stats.pendingDeposits + stats.pendingWithdrawals;
+
+    // ── Secondary Stats ──────────────────────────────────────────────────────
+    document.getElementById('stat-approved-dep').textContent  = stats.approvedDeposits   || 0;
+    document.getElementById('stat-rejected-dep').textContent  = stats.rejectedDeposits   || 0;
+    document.getElementById('stat-completed-wit').textContent = stats.completedWithdrawals || 0;
+    document.getElementById('stat-pending-wit').textContent   = stats.pendingWithdrawals  || 0;
+
+    // ── Recent Activity ──────────────────────────────────────────────────────
     const allActivity = [
-      ...recentDeposits.map(d => ({ ...d, txType: 'deposit', customerName: d.userId?.fullName || 'N/A' })),
-      ...recentWithdrawals.map(w => ({ ...w, txType: 'withdrawal', customerName: w.userId?.fullName || 'N/A' }))
+      ...recentDeposits.map(d => ({
+        ...d, txType: 'deposit', customerName: d.userId?.fullName || 'N/A'
+      })),
+      ...recentWithdrawals.map(w => ({
+        ...w, txType: 'withdrawal', customerName: w.userId?.fullName || 'N/A'
+      }))
     ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 10);
 
     const activityContainer = document.getElementById('recent-activity');
     if (!allActivity.length) {
-      activityContainer.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><p>No recent activity.</p></div>`;
+      activityContainer.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+          <p>No recent activity.</p>
+        </div>`;
     } else {
       activityContainer.innerHTML = `
         <div class="table-responsive">
           <table>
-            <thead><tr><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <thead>
+              <tr><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+            </thead>
             <tbody>
               ${allActivity.map(a => `
                 <tr>
                   <td>${a.customerName}</td>
                   <td>${a.txType === 'deposit'
-                    ? '<span style="color:var(--primary)"><i class="fas fa-plus-circle"></i> Deposit</span>'
+                    ? '<span style="color:var(--success)"><i class="fas fa-plus-circle"></i> Deposit</span>'
                     : '<span style="color:var(--danger)"><i class="fas fa-minus-circle"></i> Withdrawal</span>'
                   }</td>
-                  <td>ETB ${formatMoney(a.amount)}</td>
+                  <td><strong>ETB ${formatMoney(a.amount)}</strong></td>
                   <td>${statusBadge(a.status)}</td>
                   <td>${formatDate(a.createdAt)}</td>
                 </tr>
@@ -133,15 +232,21 @@
         </div>`;
     }
 
-    // Audit logs
+    // ── Audit Logs ───────────────────────────────────────────────────────────
     const auditContainer = document.getElementById('audit-logs');
     if (!auditLogs.length) {
-      auditContainer.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div><p>No audit logs yet.</p></div>`;
+      auditContainer.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div>
+          <p>No audit logs yet.</p>
+        </div>`;
     } else {
       auditContainer.innerHTML = `
         <div class="table-responsive">
           <table>
-            <thead><tr><th>Admin</th><th>Action</th><th>Date</th></tr></thead>
+            <thead>
+              <tr><th>Admin</th><th>Action</th><th>Date</th></tr>
+            </thead>
             <tbody>
               ${auditLogs.map(log => `
                 <tr>
