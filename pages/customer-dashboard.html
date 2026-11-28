@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Dashboard — DWMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="customer-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS</a>
+      <nav class="nav-menu">
+        <a href="customer-dashboard.html" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="deposit.html" class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
+        <a href="withdraw.html" class="nav-link"><i class="fas fa-minus-circle"></i> Withdraw</a>
+        <a href="transaction-history.html" class="nav-link"><i class="fas fa-history"></i> History</a>
+        <span class="user-badge" id="user-name-badge">...</span>
+        <button class="nav-link logout logout-btn" style="border:none; background:none; cursor:pointer;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div id="alert-container"></div>
+
+      <!-- Daily Limit Panel -->
+      <div class="limit-panel" id="limit-panel">
+        <h2><i class="fas fa-wallet"></i> Daily Withdrawal Limit</h2>
+        <div class="limit-grid">
+          <div class="limit-item"><label>Total Approved Deposits</label><span class="val" id="total-approved">ETB 0.00</span></div>
+          <div class="limit-item"><label>Daily Limit (20%)</label><span class="val" id="daily-limit">ETB 0.00</span></div>
+          <div class="limit-item"><label>Withdrawn Today</label><span class="val" id="withdrawn-today">ETB 0.00</span></div>
+          <div class="limit-item"><label>Remaining Eligible</label><span class="val" id="remaining">ETB 0.00</span></div>
+        </div>
+        <p style="margin-top:14px; font-size:.85rem; opacity:.9;">You may withdraw up to 20% of your total approved deposits per day. Limit resets every 24 hours.</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="dashboard-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon primary"><i class="fas fa-plus-circle"></i></div>
+          <div class="stat-content"><h3 id="stat-approved">ETB 0.00</h3><p>Total Approved Deposits</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon info"><i class="fas fa-money-bill-wave"></i></div>
+          <div class="stat-content"><h3 id="stat-remaining">0.00</h3><p>Available to Withdraw Today</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-content"><h3 id="stat-pending-dep">0</h3><p>Pending Deposits</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-content"><h3 id="stat-pending-wit">0</h3><p>Pending Withdrawals</p></div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent Transactions</span>
+          <a href="transaction-history.html" class="btn btn-sm btn-outline">View All</a>
+        </div>
+        <div class="card-body">
+          <div id="recent-tx-container">
+            <div class="empty-state"><div class="empty-state-icon"><i class="fas fa-spinner fa-spin"></i></div><p>Loading...</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-container"><p>&copy; 2026 DWMS. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  requireCustomer();
+
+  async function loadDashboard() {
+    const result = await api.get('/users/dashboard');
+    if (!result || !result.ok) {
+      showAlert('Failed to load dashboard data.', 'error');
+      return;
+    }
+
+    const { summary, recentTransactions } = result.data;
+
+    document.getElementById('total-approved').textContent = 'ETB ' + formatMoney(summary.totalApproved);
+    document.getElementById('daily-limit').textContent = 'ETB ' + formatMoney(summary.dailyLimit);
+    document.getElementById('withdrawn-today').textContent = 'ETB ' + formatMoney(summary.withdrawnToday);
+    document.getElementById('remaining').textContent = 'ETB ' + formatMoney(summary.remaining);
+    document.getElementById('stat-approved').textContent = 'ETB ' + formatMoney(summary.totalApproved);
+    document.getElementById('stat-remaining').textContent = formatMoney(summary.remaining);
+    document.getElementById('stat-pending-dep').textContent = summary.pendingDeposits;
+    document.getElementById('stat-pending-wit').textContent = summary.pendingWithdrawals;
+
+    const container = document.getElementById('recent-tx-container');
+    if (!recentTransactions.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><p>No transactions yet. Start by making a deposit.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="table-responsive">
+        <table>
+          <thead><tr><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${recentTransactions.map(tx => `
+              <tr>
+                <td>${tx.txType === 'deposit'
+                  ? '<span style="color:var(--primary)"><i class="fas fa-plus-circle"></i> Deposit</span>'
+                  : '<span style="color:var(--danger)"><i class="fas fa-minus-circle"></i> Withdrawal</span>'
+                }</td>
+                <td>${tx.txType === 'deposit' ? '+' : '-'}ETB ${formatMoney(tx.amount)}</td>
+                <td>${tx.paymentMethod}</td>
+                <td>${statusBadge(tx.status)}</td>
+                <td>${formatDate(tx.createdAt)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  loadDashboard();
+</script>
+</body>
+</html>

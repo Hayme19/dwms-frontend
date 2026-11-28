@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — DWMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="admin-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS Admin</a>
+      <nav class="nav-menu">
+        <a href="admin-dashboard.html" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="admin-deposits.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Deposits</a>
+        <a href="admin-withdrawals.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Withdrawals</a>
+        <a href="admin-customers.html" class="nav-link"><i class="fas fa-users"></i> Customers</a>
+        <span class="user-badge" id="user-name-badge">...</span>
+        <button class="nav-link logout logout-btn" style="border:none; background:none; cursor:pointer;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div id="alert-container"></div>
+
+      <!-- Stats -->
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <div class="stat-icon primary"><i class="fas fa-users"></i></div>
+          <div class="stat-content"><h3 id="stat-customers">-</h3><p>Total Customers</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon success"><i class="fas fa-plus-circle"></i></div>
+          <div class="stat-content"><h3 id="stat-deposits">-</h3><p>Total Approved Deposits</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon info"><i class="fas fa-minus-circle"></i></div>
+          <div class="stat-content"><h3 id="stat-withdrawals">-</h3><p>Total Processed Withdrawals</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-content"><h3 id="stat-pending">-</h3><p>Pending Transactions</p></div>
+        </div>
+      </div>
+
+      <!-- Recent Activity + Audit Log -->
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Activity</span>
+            <div style="display:flex; gap:8px;">
+              <a href="admin-deposits.html" class="btn btn-sm btn-outline">Deposits</a>
+              <a href="admin-withdrawals.html" class="btn btn-sm btn-outline">Withdrawals</a>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="recent-activity">
+              <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Admin Actions</span></div>
+          <div class="card-body">
+            <div id="audit-logs">
+              <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-container"><p>&copy; 2026 DWMS. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  requireAdmin();
+
+  async function loadDashboard() {
+    const result = await api.get('/admin/dashboard');
+    if (!result || !result.ok) {
+      showAlert('Failed to load dashboard.', 'error'); return;
+    }
+
+    const { stats, recentDeposits, recentWithdrawals, auditLogs } = result.data;
+
+    document.getElementById('stat-customers').textContent = stats.totalCustomers;
+    document.getElementById('stat-deposits').textContent = 'ETB ' + formatMoney(stats.totalApprovedDeposits);
+    document.getElementById('stat-withdrawals').textContent = 'ETB ' + formatMoney(stats.totalProcessedWithdrawals);
+    document.getElementById('stat-pending').textContent = stats.pendingDeposits + stats.pendingWithdrawals;
+
+    // Recent activity
+    const allActivity = [
+      ...recentDeposits.map(d => ({ ...d, txType: 'deposit', customerName: d.userId?.fullName || 'N/A' })),
+      ...recentWithdrawals.map(w => ({ ...w, txType: 'withdrawal', customerName: w.userId?.fullName || 'N/A' }))
+    ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 10);
+
+    const activityContainer = document.getElementById('recent-activity');
+    if (!allActivity.length) {
+      activityContainer.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><p>No recent activity.</p></div>`;
+    } else {
+      activityContainer.innerHTML = `
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              ${allActivity.map(a => `
+                <tr>
+                  <td>${a.customerName}</td>
+                  <td>${a.txType === 'deposit'
+                    ? '<span style="color:var(--primary)"><i class="fas fa-plus-circle"></i> Deposit</span>'
+                    : '<span style="color:var(--danger)"><i class="fas fa-minus-circle"></i> Withdrawal</span>'
+                  }</td>
+                  <td>ETB ${formatMoney(a.amount)}</td>
+                  <td>${statusBadge(a.status)}</td>
+                  <td>${formatDate(a.createdAt)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    // Audit logs
+    const auditContainer = document.getElementById('audit-logs');
+    if (!auditLogs.length) {
+      auditContainer.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div><p>No audit logs yet.</p></div>`;
+    } else {
+      auditContainer.innerHTML = `
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>Admin</th><th>Action</th><th>Date</th></tr></thead>
+            <tbody>
+              ${auditLogs.map(log => `
+                <tr>
+                  <td>${log.adminId?.fullName || 'N/A'}</td>
+                  <td>${log.action}</td>
+                  <td>${formatDate(log.createdAt)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+  }
+
+  loadDashboard();
+</script>
+</body>
+</html>

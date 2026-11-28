@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Withdrawals — DWMS Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="admin-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS Admin</a>
+      <nav class="nav-menu">
+        <a href="admin-dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="admin-deposits.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Deposits</a>
+        <a href="admin-withdrawals.html" class="nav-link active"><i class="fas fa-money-bill-wave"></i> Withdrawals</a>
+        <a href="admin-customers.html" class="nav-link"><i class="fas fa-users"></i> Customers</a>
+        <span class="user-badge" id="user-name-badge">...</span>
+        <button class="nav-link logout logout-btn" style="border:none; background:none; cursor:pointer;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div id="alert-container"></div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title"><i class="fas fa-money-bill-wave"></i> Withdrawal Management</span></div>
+        <div class="card-body">
+          <!-- Filter -->
+          <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center;">
+            <label style="font-weight:600; font-size:.9rem;">Filter by status:</label>
+            <select id="filter-status" class="form-select" style="width:auto; max-width:180px;">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Completed">Completed</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="loadWithdrawals()">Apply</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('filter-status').value=''; loadWithdrawals();">Reset</button>
+          </div>
+
+          <div id="withdrawals-container">
+            <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="review-modal">
+    <div class="modal-box">
+      <h3 id="modal-title">Process Withdrawal Request</h3>
+      <div class="form-group">
+        <label class="form-label">Customer</label>
+        <input type="text" id="modal-customer" class="form-control" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount</label>
+        <input type="text" id="modal-amount" class="form-control" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Account Details</label>
+        <input type="text" id="modal-account" class="form-control" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Admin Notes (optional)</label>
+        <textarea id="modal-notes" class="form-control" rows="3" placeholder="Add notes..."></textarea>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="hideModal('review-modal')">Cancel</button>
+        <button class="btn btn-primary" id="modal-confirm-btn" onclick="confirmReview()">Process</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <div class="footer-container"><p>&copy; 2026 DWMS. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  requireAdmin();
+
+  let currentWithdrawalId = null;
+  let currentAction = null;
+
+  async function loadWithdrawals() {
+    const status = document.getElementById('filter-status').value;
+    let url = '/withdrawals';
+    if (status) url += `?status=${status}`;
+
+    const result = await api.get(url);
+    const container = document.getElementById('withdrawals-container');
+
+    if (!result || !result.ok) {
+      container.innerHTML = `<div class="alert alert-error">Failed to load withdrawals.</div>`; return;
+    }
+
+    const { withdrawals } = result.data;
+
+    if (!withdrawals.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><p>No withdrawal requests found.</p></div>`; return;
+    }
+
+    container.innerHTML = `
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Customer</th><th>Amount</th><th>Method</th><th>Account Details</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            ${withdrawals.map(w => `
+              <tr>
+                <td>#${w._id.slice(-6)}</td>
+                <td>${w.userId?.fullName || 'N/A'}<br><small style="color:var(--gray)">${w.userId?.phoneNumber || ''}</small></td>
+                <td>ETB ${formatMoney(w.amount)}</td>
+                <td>${w.paymentMethod}</td>
+                <td>${w.accountDetails}</td>
+                <td>${statusBadge(w.status)}</td>
+                <td>${formatDate(w.createdAt)}</td>
+                <td class="action-links">
+                  ${w.status === 'Pending' ? `
+                    <button class="btn btn-sm btn-success" onclick="openReview('${w._id}', 'approve', '${(w.userId?.fullName || '').replace(/'/g, "\\'")}', 'ETB ${formatMoney(w.amount)}', '${w.accountDetails.replace(/'/g, "\\'")}')">Approve</button>
+                    <button class="btn btn-sm btn-danger" onclick="openReview('${w._id}', 'reject', '${(w.userId?.fullName || '').replace(/'/g, "\\'")}', 'ETB ${formatMoney(w.amount)}', '${w.accountDetails.replace(/'/g, "\\'")}')">Reject</button>
+                  ` : w.status === 'Approved' ? `
+                    <button class="btn btn-sm btn-outline" onclick="markComplete('${w._id}')">Mark Complete</button>
+                  ` : '<span style="color:var(--gray)">Processed</span>'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  function openReview(id, action, customerName, amount, account) {
+    currentWithdrawalId = id;
+    currentAction = action;
+    document.getElementById('modal-customer').value = customerName;
+    document.getElementById('modal-amount').value = amount;
+    document.getElementById('modal-account').value = account;
+    document.getElementById('modal-notes').value = '';
+    document.getElementById('modal-title').textContent = action === 'approve' ? 'Approve Withdrawal' : 'Reject Withdrawal';
+    const btn = document.getElementById('modal-confirm-btn');
+    btn.className = action === 'approve' ? 'btn btn-success' : 'btn btn-danger';
+    btn.textContent = action === 'approve' ? 'Approve' : 'Reject';
+    showModal('review-modal');
+  }
+
+  async function confirmReview() {
+    if (!currentWithdrawalId || !currentAction) return;
+    const adminNotes = document.getElementById('modal-notes').value.trim();
+
+    const result = await api.patch(`/withdrawals/${currentWithdrawalId}/review`, { action: currentAction, adminNotes });
+    hideModal('review-modal');
+
+    if (result && result.ok) {
+      showAlert(`Withdrawal ${currentAction === 'approve' ? 'approved' : 'rejected'} successfully.`, 'success');
+      loadWithdrawals();
+    } else {
+      showAlert(result?.data?.message || 'Action failed.', 'error');
+    }
+  }
+
+  async function markComplete(id) {
+    if (!confirm('Mark this withdrawal as Completed?')) return;
+    const result = await api.patch(`/withdrawals/${id}/complete`, {});
+    if (result && result.ok) {
+      showAlert('Withdrawal marked as completed.', 'success');
+      loadWithdrawals();
+    } else {
+      showAlert(result?.data?.message || 'Failed.', 'error');
+    }
+  }
+
+  loadWithdrawals();
+</script>
+</body>
+</html>

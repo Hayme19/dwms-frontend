@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — DWMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="../index.html" class="logo"><div class="logo-icon">DW</div> DWMS</a>
+      <nav class="nav-menu">
+        <a href="login.html" class="nav-link active"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="register-customer.html" class="nav-link"><i class="fas fa-user-plus"></i> Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="form-container">
+      <div style="text-align:center; margin-bottom:30px;">
+        <h1 style="font-size:2rem; color:var(--primary); margin-bottom:8px;">
+          <i class="fas fa-university"></i> DWMS
+        </h1>
+        <p style="color:var(--gray);">Welcome back. Please sign in to your account.</p>
+      </div>
+
+      <div id="alert-container"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select name="role" id="role" class="form-select" required>
+            <option value="customer">Customer</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" id="phoneNumber" class="form-control" placeholder="e.g. +2519xxxxxxxx" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+            <button type="button" class="btn-toggle-pw" data-toggle-password="password">👁️</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-btn">Sign In</button>
+      </form>
+
+      <div style="margin-top:24px; text-align:center; color:var(--gray); font-size:.9rem;">
+        <p>New customer? <a href="register-customer.html" style="color:var(--primary); font-weight:600;">Create an account</a></p>
+        <p>New administrator? <a href="register-admin.html" style="color:var(--primary); font-weight:600;">Register admin</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-container"><p>&copy; 2026 DWMS. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  redirectIfLoggedIn();
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('login-btn');
+    setLoading(btn, true);
+
+    const phoneNumber = document.getElementById('phoneNumber').value.trim();
+    const password = document.getElementById('password').value;
+    const role = document.getElementById('role').value;
+
+    if (!phoneNumber || !password) {
+      showAlert('Please enter both phone number and password.', 'error');
+      setLoading(btn, false);
+      return;
+    }
+
+    const result = await api.post('/auth/login', { phoneNumber, password, role });
+    setLoading(btn, false);
+
+    if (!result) return;
+
+    if (result.ok) {
+      api.setAuth(result.data.token, result.data.user);
+      if (result.data.user.role === 'admin') {
+        window.location.href = 'admin-dashboard.html';
+      } else {
+        window.location.href = 'customer-dashboard.html';
+      }
+    } else {
+      showAlert(result.data.message || 'Login failed.', 'error');
+    }
+  });
+</script>
+</body>
+</html>

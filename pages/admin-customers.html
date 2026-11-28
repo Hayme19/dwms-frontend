@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Customers — DWMS Admin</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="admin-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS Admin</a>
+      <nav class="nav-menu">
+        <a href="admin-dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="admin-deposits.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Deposits</a>
+        <a href="admin-withdrawals.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Withdrawals</a>
+        <a href="admin-customers.html" class="nav-link active"><i class="fas fa-users"></i> Customers</a>
+        <span class="user-badge" id="user-name-badge">...</span>
+        <button class="nav-link logout logout-btn" style="border:none; background:none; cursor:pointer;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div id="alert-container"></div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title"><i class="fas fa-users"></i> Customer Management</span></div>
+        <div class="card-body">
+          <!-- Search -->
+          <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center;">
+            <label style="font-weight:600; font-size:.9rem;">Search:</label>
+            <input type="text" id="search-input" class="form-control" placeholder="Search by name or phone..." style="max-width:300px;">
+            <button class="btn btn-primary btn-sm" onclick="loadCustomers()">Search</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('search-input').value=''; loadCustomers();">Reset</button>
+          </div>
+
+          <div id="customers-container">
+            <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Customer Transactions Modal -->
+  <div class="modal-overlay" id="tx-modal">
+    <div class="modal-box" style="max-width:800px; max-height:80vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h3 id="tx-modal-title">Customer Transactions</h3>
+        <button class="btn btn-outline btn-sm" onclick="hideModal('tx-modal')">Close</button>
+      </div>
+      <div id="tx-modal-content"></div>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <div class="footer-container"><p>&copy; 2026 DWMS. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  requireAdmin();
+
+  async function loadCustomers() {
+    const search = document.getElementById('search-input').value.trim();
+    let url = '/admin/customers';
+    if (search) url += `?search=${encodeURIComponent(search)}`;
+
+    const result = await api.get(url);
+    const container = document.getElementById('customers-container');
+
+    if (!result || !result.ok) {
+      container.innerHTML = `<div class="alert alert-error">Failed to load customers.</div>`; return;
+    }
+
+    const { customers } = result.data;
+
+    if (!customers.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-users"></i></div><p>No customers found.</p></div>`; return;
+    }
+
+    container.innerHTML = `
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Phone</th><th>Approved Deposits</th><th>Total Withdrawals</th><th>Pending</th><th>Member Since</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            ${customers.map(c => `
+              <tr>
+                <td>#${c._id.slice(-6)}</td>
+                <td>${c.fullName}</td>
+                <td>${c.phoneNumber}</td>
+                <td>ETB ${formatMoney(c.totalApprovedDeposits)}</td>
+                <td>ETB ${formatMoney(c.totalWithdrawals)}</td>
+                <td>${(c.pendingDeposits || 0) + (c.pendingWithdrawals || 0)}</td>
+                <td>${formatDate(c.createdAt).split(',')[0]}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline" onclick="viewTransactions('${c._id}', '${c.fullName.replace(/'/g, "\\'")}')">
+                    <i class="fas fa-history"></i> View History
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  async function viewTransactions(customerId, customerName) {
+    document.getElementById('tx-modal-title').textContent = `${customerName} — Transactions`;
+    document.getElementById('tx-modal-content').innerHTML = `<div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>`;
+    showModal('tx-modal');
+
+    const result = await api.get(`/admin/customers/${customerId}/transactions`);
+    const container = document.getElementById('tx-modal-content');
+
+    if (!result || !result.ok) {
+      container.innerHTML = `<div class="alert alert-error">Failed to load transactions.</div>`; return;
+    }
+
+    const { deposits, withdrawals } = result.data;
+    const all = [
+      ...deposits.map(d => ({ ...d, txType: 'deposit' })),
+      ...withdrawals.map(w => ({ ...w, txType: 'withdrawal' }))
+    ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    if (!all.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><p>No transactions found.</p></div>`; return;
+    }
+
+    container.innerHTML = `
+      <div class="table-responsive">
+        <table>
+          <thead><tr><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${all.map(tx => `
+              <tr>
+                <td>${tx.txType === 'deposit'
+                  ? '<span style="color:var(--primary)"><i class="fas fa-plus-circle"></i> Deposit</span>'
+                  : '<span style="color:var(--danger)"><i class="fas fa-minus-circle"></i> Withdrawal</span>'
+                }</td>
+                <td>${tx.txType === 'deposit' ? '+' : '-'}ETB ${formatMoney(tx.amount)}</td>
+                <td>${tx.paymentMethod}</td>
+                <td>${statusBadge(tx.status)}</td>
+                <td>${formatDate(tx.createdAt)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  loadCustomers();
+</script>
+</body>
+</html>

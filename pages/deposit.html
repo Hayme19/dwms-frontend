@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deposit Funds — DWMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="customer-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS</a>
+      <nav class="nav-menu">
+        <a href="customer-dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="deposit.html" class="nav-link active"><i class="fas fa-plus-circle"></i> Deposit</a>
+        <a href="withdraw.html" class="nav-link"><i class="fas fa-minus-circle"></i> Withdraw</a>
+        <a href="transaction-history.html" class="nav-link"><i class="fas fa-history"></i> History</a>
+        <span class="user-badge" id="user-name-badge">...</span>
+        <button class="nav-link logout logout-btn" style="border:none; background:none; cursor:pointer;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div id="alert-container"></div>
+      <div class="card" style="max-width:600px; margin:0 auto;">
+        <div class="card-header"><span class="card-title"><i class="fas fa-plus-circle"></i> Deposit Funds</span></div>
+        <div class="card-body">
+          <form id="deposit-form" enctype="multipart/form-data" novalidate>
+            <div class="form-group">
+              <label class="form-label">Amount (ETB)</label>
+              <input type="number" id="amount" class="form-control" step="0.01" min="1" placeholder="Enter deposit amount" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Payment Method</label>
+              <select id="paymentMethod" class="form-select" required>
+                <option value="">Select payment method</option>
+                <option value="Telebirr">Telebirr</option>
+                <option value="CBE">Commercial Bank of Ethiopia (CBE)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Transaction Receipt</label>
+              <input type="file" id="receiptImage" class="file-input" accept=".jpg,.jpeg,.png,.pdf" required>
+              <p class="form-text">Upload a screenshot or image of your payment receipt (JPG, PNG, PDF — max 5MB).</p>
+              <img id="receipt-preview" src="" alt="Receipt preview">
+            </div>
+
+            <div class="info-box">
+              <p><i class="fas fa-info-circle"></i> Important Notes:</p>
+              <ul>
+                <li>Your deposit will be credited only after administrator approval.</li>
+                <li>Ensure the receipt clearly shows the transaction details.</li>
+                <li>Supported methods: Telebirr and Commercial Bank of Ethiopia (CBE).</li>
+              </ul>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="deposit-btn">
+              <i class="fas fa-paper-plane"></i> Submit Deposit Request
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-container"><p>&copy; 2026 DWMS. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  requireCustomer();
+
+  // Receipt image preview
+  document.getElementById('receiptImage').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const preview = document.getElementById('receipt-preview');
+        preview.src = ev.target.result;
+        preview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  document.getElementById('deposit-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('deposit-btn');
+    setLoading(btn, true);
+
+    const amount = document.getElementById('amount').value;
+    const paymentMethod = document.getElementById('paymentMethod').value;
+    const receiptImage = document.getElementById('receiptImage').files[0];
+
+    if (!amount || parseFloat(amount) <= 0) {
+      showAlert('Please enter a valid amount.', 'error'); setLoading(btn, false); return;
+    }
+    if (!paymentMethod) {
+      showAlert('Please select a payment method.', 'error'); setLoading(btn, false); return;
+    }
+    if (!receiptImage) {
+      showAlert('Please upload a transaction receipt.', 'error'); setLoading(btn, false); return;
+    }
+
+    const formData = new FormData();
+    formData.append('amount', amount);
+    formData.append('paymentMethod', paymentMethod);
+    formData.append('receiptImage', receiptImage);
+
+    const result = await api.post('/deposits', formData);
+    setLoading(btn, false);
+
+    if (!result) return;
+
+    if (result.ok) {
+      showAlert('Deposit request submitted successfully! Awaiting admin approval.', 'success');
+      document.getElementById('deposit-form').reset();
+      document.getElementById('receipt-preview').style.display = 'none';
+      setTimeout(() => window.location.href = 'transaction-history.html', 2000);
+    } else {
+      showAlert(result.data.message || 'Failed to submit deposit.', 'error');
+    }
+  });
+</script>
+</body>
+</html>

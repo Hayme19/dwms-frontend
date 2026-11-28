@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Registration — DWMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="../index.html" class="logo"><div class="logo-icon">DW</div> DWMS</a>
+      <nav class="nav-menu">
+        <a href="login.html" class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="form-container">
+      <div style="text-align:center; margin-bottom:30px;">
+        <h1 style="font-size:2rem; color:var(--primary); margin-bottom:8px;">
+          <i class="fas fa-user-shield"></i> Administrator Registration
+        </h1>
+        <p style="color:var(--gray);">Register a new administrator account.</p>
+      </div>
+
+      <div id="alert-container"></div>
+
+      <form id="admin-register-form" novalidate>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="fullName" class="form-control" placeholder="Administrator Name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" id="phoneNumber" class="form-control" placeholder="e.g. +2519xxxxxxxx" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Admin Registration Code</label>
+          <input type="text" id="adminCode" class="form-control" placeholder="Enter admin code" required>
+          <p class="form-text">Contact the system administrator to obtain the registration code.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+            <button type="button" class="btn-toggle-pw" data-toggle-password="password">👁️</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" id="confirmPassword" class="form-control" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="register-btn">Register Administrator</button>
+      </form>
+
+      <div style="margin-top:24px; text-align:center;">
+        <p>Already have an account? <a href="login.html" style="color:var(--primary); font-weight:600;">Log in</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-container"><p>&copy; 2026 DWMS. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  redirectIfLoggedIn();
+
+  document.getElementById('admin-register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('register-btn');
+    setLoading(btn, true);
+
+    const fullName = document.getElementById('fullName').value.trim();
+    const phoneNumber = document.getElementById('phoneNumber').value.trim();
+    const adminCode = document.getElementById('adminCode').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (!fullName || !phoneNumber || !adminCode || !password) {
+      showAlert('All fields are required.', 'error'); setLoading(btn, false); return;
+    }
+    if (password.length < 6) {
+      showAlert('Password must be at least 6 characters.', 'error'); setLoading(btn, false); return;
+    }
+    if (password !== confirmPassword) {
+      showAlert('Passwords do not match.', 'error'); setLoading(btn, false); return;
+    }
+
+    const result = await api.post('/auth/register/admin', { fullName, phoneNumber, password, adminCode });
+    setLoading(btn, false);
+
+    if (!result) return;
+
+    if (result.ok) {
+      api.setAuth(result.data.token, result.data.user);
+      window.location.href = 'admin-dashboard.html';
+    } else {
+      showAlert(result.data.message || 'Registration failed.', 'error');
+    }
+  });
+</script>
+</body>
+</html>

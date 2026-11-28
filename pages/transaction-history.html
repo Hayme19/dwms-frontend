@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction History — DWMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="customer-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS</a>
+      <nav class="nav-menu">
+        <a href="customer-dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="deposit.html" class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
+        <a href="withdraw.html" class="nav-link"><i class="fas fa-minus-circle"></i> Withdraw</a>
+        <a href="transaction-history.html" class="nav-link active"><i class="fas fa-history"></i> History</a>
+        <span class="user-badge" id="user-name-badge">...</span>
+        <button class="nav-link logout logout-btn" style="border:none; background:none; cursor:pointer;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div id="alert-container"></div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-history"></i> Transaction History</span>
+          <a href="customer-dashboard.html" class="btn btn-sm btn-outline">Dashboard</a>
+        </div>
+        <div class="card-body">
+          <!-- Filters -->
+          <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center;">
+            <label style="font-weight:600; font-size:.9rem;">Filter:</label>
+            <select id="filter-type" class="form-select" style="width:auto; max-width:160px;">
+              <option value="">All Types</option>
+              <option value="deposit">Deposits</option>
+              <option value="withdrawal">Withdrawals</option>
+            </select>
+            <select id="filter-status" class="form-select" style="width:auto; max-width:180px;">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Completed">Completed</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="loadHistory()">Apply</button>
+            <button class="btn btn-outline btn-sm" onclick="resetFilters()">Reset</button>
+          </div>
+
+          <div id="history-container">
+            <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-container"><p>&copy; 2026 DWMS. All rights reserved.</p></div>
+  </footer>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  requireCustomer();
+
+  async function loadHistory() {
+    const type = document.getElementById('filter-type').value;
+    const status = document.getElementById('filter-status').value;
+
+    let url = '/users/transactions?';
+    if (type) url += `type=${type}&`;
+    if (status) url += `status=${status}`;
+
+    const result = await api.get(url);
+    const container = document.getElementById('history-container');
+
+    if (!result || !result.ok) {
+      container.innerHTML = `<div class="alert alert-error">Failed to load transactions.</div>`;
+      return;
+    }
+
+    const { transactions } = result.data;
+
+    if (!transactions.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><p>No transactions found.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Account Details</th>
+              <th>Status</th>
+              <th>Admin Notes</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${transactions.map(tx => `
+              <tr>
+                <td>${tx.txType === 'deposit'
+                  ? '<span style="color:var(--primary)"><i class="fas fa-plus-circle"></i> Deposit</span>'
+                  : '<span style="color:var(--danger)"><i class="fas fa-minus-circle"></i> Withdrawal</span>'
+                }</td>
+                <td>${tx.txType === 'deposit' ? '+' : '-'}ETB ${formatMoney(tx.amount)}</td>
+                <td>${tx.paymentMethod}</td>
+                <td>${tx.accountDetails || (tx.receiptImage ? `<a href="${tx.receiptImage.url}" target="_blank" class="btn btn-sm btn-outline">View Receipt</a>` : 'N/A')}</td>
+                <td>${statusBadge(tx.status)}</td>
+                <td>${tx.adminNotes || '-'}</td>
+                <td>${formatDate(tx.createdAt)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  function resetFilters() {
+    document.getElementById('filter-type').value = '';
+    document.getElementById('filter-status').value = '';
+    loadHistory();
+  }
+
+  loadHistory();
+</script>
+</body>
+</html>

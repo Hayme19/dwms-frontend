@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deposit & Withdrawal Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">DW</div>
+        DWMS
+      </a>
+      <nav class="nav-menu">
+        <a href="pages/login.html" class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="pages/register-customer.html" class="nav-link"><i class="fas fa-user-plus"></i> Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div style="text-align:center; padding: 60px 20px;">
+        <div style="font-size:4rem; margin-bottom:16px;">🏦</div>
+        <h1 style="font-size:2.2rem; color:var(--primary); margin-bottom:12px;">Deposit & Withdrawal Management System</h1>
+        <p style="color:var(--gray); font-size:1.1rem; margin-bottom:32px;">Secure, fast, and reliable. Manage your Telebirr and CBE transactions in one place.</p>
+        <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+          <a href="pages/login.html" class="btn btn-primary" style="font-size:1.1rem; padding:14px 32px;">
+            <i class="fas fa-sign-in-alt"></i> Login
+          </a>
+          <a href="pages/register-customer.html" class="btn btn-outline" style="font-size:1.1rem; padding:14px 32px;">
+            <i class="fas fa-user-plus"></i> Create Account
+          </a>
+        </div>
+      </div>
+
+      <div class="dashboard-grid" style="margin-top:40px;">
+        <div class="stat-card">
+          <div class="stat-icon primary"><i class="fas fa-plus-circle"></i></div>
+          <div class="stat-content"><h3>Deposit</h3><p>Deposit via Telebirr or CBE</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon success"><i class="fas fa-minus-circle"></i></div>
+          <div class="stat-content"><h3>Withdraw</h3><p>Withdraw up to 20% daily</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon info"><i class="fas fa-history"></i></div>
+          <div class="stat-content"><h3>History</h3><p>Track all your transactions</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning"><i class="fas fa-shield-alt"></i></div>
+          <div class="stat-content"><h3>Secure</h3><p>JWT-protected, encrypted</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-container">
+      <p>&copy; 2026 Deposit &amp; Withdrawal Management System. All rights reserved.</p>
+    </div>
+  </footer>
+</div>
+<script src="js/api.js"></script>
+<script>
+  // Redirect if already logged in
+  redirectIfLoggedIn();
+</script>
+</body>
+</html>
