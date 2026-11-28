@@ -6,6 +6,22 @@
   <title>Withdraw Funds — DWMS</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .balance-banner {
+      background: linear-gradient(135deg,#1e40af,#2563eb);
+      color:#fff; border-radius:12px; padding:28px 24px; margin-bottom:24px;
+    }
+    .balance-banner h3 { margin-bottom:18px; font-size:1.1rem; opacity:.9; }
+    .balance-grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px;
+    }
+    .balance-item {
+      background:rgba(255,255,255,.12); border-radius:8px; padding:16px;
+    }
+    .balance-item label { display:block; font-size:.78rem; opacity:.8; margin-bottom:6px; }
+    .balance-item .val  { font-size:1.3rem; font-weight:700; }
+    .balance-item .val.highlight { font-size:1.5rem; color:#fde68a; }
+  </style>
 </head>
 <body>
 <div class="app">
@@ -14,8 +30,8 @@
       <a href="customer-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS</a>
       <nav class="nav-menu">
         <a href="customer-dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-        <a href="deposit.html" class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
-        <a href="withdraw.html" class="nav-link active"><i class="fas fa-minus-circle"></i> Withdraw</a>
+        <a href="deposit.html"            class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
+        <a href="withdraw.html"           class="nav-link active"><i class="fas fa-minus-circle"></i> Withdraw</a>
         <a href="transaction-history.html" class="nav-link"><i class="fas fa-history"></i> History</a>
         <span class="user-badge" id="user-name-badge">...</span>
         <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
@@ -29,31 +45,39 @@
     <div class="container">
       <div id="alert-container"></div>
 
-      <!-- Daily Limit Panel -->
-      <div class="limit-panel" style="margin-bottom:24px;">
-        <h3><i class="fas fa-wallet"></i> Daily Withdrawal Limit</h3>
-        <div class="limit-grid">
-          <div class="limit-item">
+      <!-- Balance Banner -->
+      <div class="balance-banner" id="balance-banner">
+        <h3><i class="fas fa-wallet"></i> Your Withdrawal Summary</h3>
+        <div class="balance-grid">
+          <div class="balance-item">
             <label>Total Approved Deposits</label>
-            <span class="val" id="total-approved">—</span>
+            <span class="val" id="b-total-approved">—</span>
           </div>
-          <div class="limit-item">
-            <label>Daily Limit (20%)</label>
-            <span class="val" id="daily-limit">—</span>
+          <div class="balance-item">
+            <label>Total Completed Withdrawals</label>
+            <span class="val" id="b-total-completed">—</span>
           </div>
-          <div class="limit-item">
-            <label>Requested / Withdrawn Today</label>
-            <span class="val" id="withdrawn-today">—</span>
+          <div class="balance-item">
+            <label>Remaining Deposit Balance</label>
+            <span class="val" id="b-remaining-deposit">—</span>
           </div>
-          <div class="limit-item">
-            <label>Remaining Available</label>
-            <span class="val" id="remaining">—</span>
+          <div class="balance-item">
+            <label>Max Withdrawal (20%)</label>
+            <span class="val highlight" id="b-max-withdrawal">—</span>
+          </div>
+          <div class="balance-item">
+            <label>Reserved (Pending/Approved)</label>
+            <span class="val" id="b-reserved">—</span>
+          </div>
+          <div class="balance-item">
+            <label>Available Right Now</label>
+            <span class="val highlight" id="b-available">—</span>
           </div>
         </div>
-        <p style="margin-top:14px;font-size:.85rem;opacity:.9;">
+        <p style="margin-top:14px;font-size:.8rem;opacity:.75;">
           <i class="fas fa-info-circle"></i>
-          Maximum 20% of total approved deposits per day. Resets every 24 hours.
-          Pending requests count toward today's usage.
+          Formula: Remaining Deposit = Approved Deposits − Completed Withdrawals.
+          Max Withdrawal = Remaining Deposit × 20%.
         </p>
       </div>
 
@@ -81,32 +105,43 @@
 <script>
   requireCustomer();
 
-  let remainingAmount = 0;
+  let availableAmount = 0;
 
-  async function loadLimit() {
+  async function loadWithdrawalInfo() {
     const result = await api.get('/withdrawals/limit');
     if (!result || !result.ok) {
-      showAlert('Failed to load withdrawal limit. Please refresh.', 'error');
+      showAlert('Failed to load withdrawal info. Please refresh.', 'error');
       return;
     }
 
-    const { totalApproved, dailyLimit, withdrawnToday, remaining } = result.data;
-    remainingAmount = remaining;
+    const {
+      totalApproved,
+      totalCompleted,
+      remainingDeposit,
+      maxWithdrawal,
+      reservedAmount,
+      availableNow
+    } = result.data;
 
-    document.getElementById('total-approved').textContent  = 'ETB ' + formatMoney(totalApproved);
-    document.getElementById('daily-limit').textContent     = 'ETB ' + formatMoney(dailyLimit);
-    document.getElementById('withdrawn-today').textContent = 'ETB ' + formatMoney(withdrawnToday);
-    document.getElementById('remaining').textContent       = 'ETB ' + formatMoney(remaining);
+    availableAmount = availableNow;
+
+    // ── Update Banner ──────────────────────────────────────────────────────
+    document.getElementById('b-total-approved').textContent    = 'ETB ' + formatMoney(totalApproved);
+    document.getElementById('b-total-completed').textContent   = 'ETB ' + formatMoney(totalCompleted);
+    document.getElementById('b-remaining-deposit').textContent = 'ETB ' + formatMoney(remainingDeposit);
+    document.getElementById('b-max-withdrawal').textContent    = 'ETB ' + formatMoney(maxWithdrawal);
+    document.getElementById('b-reserved').textContent          = 'ETB ' + formatMoney(reservedAmount);
+    document.getElementById('b-available').textContent         = 'ETB ' + formatMoney(availableNow);
 
     const container = document.getElementById('form-container');
 
-    // No deposits yet
+    // No deposits
     if (totalApproved === 0) {
       container.innerHTML = `
         <div class="alert alert-warning">
           <i class="fas fa-exclamation-triangle"></i>
           <strong> No approved deposits found.</strong><br>
-          You need an approved deposit before you can request a withdrawal.
+          You need an approved deposit before requesting a withdrawal.
           <br><br>
           <a href="deposit.html" class="btn btn-primary btn-sm">
             <i class="fas fa-plus-circle"></i> Make a Deposit
@@ -115,49 +150,77 @@
       return;
     }
 
-    // Daily limit used up
-    if (remaining <= 0) {
+    // Remaining deposit is 0
+    if (remainingDeposit === 0) {
       container.innerHTML = `
         <div class="alert alert-warning">
-          <i class="fas fa-clock"></i>
-          <strong> Daily limit reached.</strong><br>
-          You have used your full daily limit of <strong>ETB ${formatMoney(dailyLimit)}</strong>.
-          Your limit resets every 24 hours.
+          <i class="fas fa-info-circle"></i>
+          <strong> Remaining deposit balance is ETB 0.00.</strong><br>
+          All approved deposits have been fully withdrawn.
         </div>`;
       return;
     }
 
-    // Show form
+    // Max withdrawal is 0
+    if (maxWithdrawal === 0) {
+      container.innerHTML = `
+        <div class="alert alert-warning">
+          <i class="fas fa-info-circle"></i>
+          <strong> Maximum withdrawal amount is ETB 0.00.</strong><br>
+          Please contact support.
+        </div>`;
+      return;
+    }
+
+    // All available amount is reserved
+    if (availableNow <= 0) {
+      container.innerHTML = `
+        <div class="alert alert-warning">
+          <i class="fas fa-clock"></i>
+          <strong> No available withdrawal amount.</strong><br>
+          You have <strong>ETB ${formatMoney(reservedAmount)}</strong> reserved in
+          pending/approved requests.<br>
+          Wait for them to be completed or rejected before submitting a new request.
+        </div>`;
+      return;
+    }
+
+    // ── Show Form ────────────────────────────────────────────────────────────
     container.innerHTML = `
-      <div style="background:var(--light);border-radius:8px;padding:16px;margin-bottom:20px;border-left:4px solid var(--primary);">
+      <div style="background:var(--light);border-radius:8px;padding:14px;margin-bottom:20px;
+                  border-left:4px solid var(--primary);">
         <p style="font-weight:700;margin-bottom:8px;color:var(--dark);">
           <i class="fas fa-university"></i> Withdrawal Payment Method
         </p>
         <ul style="margin:0;padding-left:20px;font-size:.9rem;color:var(--gray);">
-          <li>Withdrawals are sent to your <strong>CBE (Commercial Bank of Ethiopia)</strong> account.</li>
-          <li>Enter your correct CBE account number and holder name.</li>
-          <li>The administrator will manually transfer funds after approval.</li>
-          <li>You will be notified when the transfer is completed.</li>
+          <li>Withdrawals are sent to your <strong>CBE</strong> account only.</li>
+          <li>The administrator manually transfers funds after approval.</li>
+          <li>Status becomes <strong>Completed</strong> after transfer is confirmed.</li>
         </ul>
       </div>
 
       <form id="withdraw-form" novalidate>
 
         <div class="form-group">
-          <label class="form-label">Withdrawal Amount (ETB) <span style="color:var(--danger)">*</span></label>
+          <label class="form-label">
+            Withdrawal Amount (ETB) <span style="color:var(--danger)">*</span>
+          </label>
           <input type="number" id="w-amount" class="form-control"
-            step="0.01" min="1" max="${remaining}"
-            placeholder="Enter amount" required>
+            step="0.01" min="1" max="${availableNow}"
+            placeholder="Enter amount (max ETB ${formatMoney(availableNow)})" required>
           <p class="form-text">
-            Maximum available today: <strong>ETB ${formatMoney(remaining)}</strong>
+            Maximum available: <strong>ETB ${formatMoney(availableNow)}</strong>
+            &nbsp;=&nbsp; Remaining Deposit (ETB ${formatMoney(remainingDeposit)}) × 20%
+            ${reservedAmount > 0 ? `− Reserved (ETB ${formatMoney(reservedAmount)})` : ''}
           </p>
           <p id="amount-warning" style="display:none;color:var(--danger);font-size:.85rem;margin-top:4px;">
-            <i class="fas fa-exclamation-circle"></i> Amount exceeds your daily withdrawal limit.
+            <i class="fas fa-exclamation-circle"></i> Amount exceeds your available withdrawal limit.
           </p>
         </div>
 
-        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:20px;">
-          <p style="font-weight:700;margin-bottom:16px;color:var(--dark);font-size:1rem;">
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;
+                    padding:20px;margin-bottom:20px;">
+          <p style="font-weight:700;margin-bottom:16px;color:var(--dark);">
             <i class="fas fa-credit-card"></i> Your CBE Bank Account Details
           </p>
 
@@ -169,26 +232,28 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Your CBE Account Number <span style="color:var(--danger)">*</span></label>
+            <label class="form-label">
+              Your CBE Account Number <span style="color:var(--danger)">*</span>
+            </label>
             <input type="text" id="w-cbe-number" class="form-control"
               placeholder="e.g. 1000520628798" required>
-            <p class="form-text">Enter your personal CBE account number to receive funds.</p>
+            <p class="form-text">Your personal CBE account number to receive funds.</p>
           </div>
 
           <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">CBE Account Holder Name <span style="color:var(--danger)">*</span></label>
+            <label class="form-label">
+              CBE Account Holder Name <span style="color:var(--danger)">*</span>
+            </label>
             <input type="text" id="w-cbe-holder" class="form-control"
               placeholder="Full name as registered on your CBE account" required>
-            <p class="form-text">Enter the full name registered on your CBE account.</p>
           </div>
         </div>
 
         <div class="alert alert-info" style="margin-bottom:20px;">
           <i class="fas fa-info-circle"></i>
-          <strong> What happens next?</strong><br>
-          After submission, the administrator will review and approve your request,
-          then manually transfer the funds to your CBE account.
-          Your status will be updated to <strong>Completed</strong> after the transfer is confirmed.
+          After submission, the admin will approve and manually transfer funds.
+          Your available withdrawal limit will update after the transfer is marked
+          <strong>Completed</strong>.
         </div>
 
         <button type="submit" class="btn btn-primary btn-block" id="withdraw-btn">
@@ -196,11 +261,11 @@
         </button>
       </form>`;
 
-    // Live amount validation
+    // Live validation
     document.getElementById('w-amount').addEventListener('input', function() {
-      const val = parseFloat(this.value) || 0;
+      const val  = parseFloat(this.value) || 0;
       const warn = document.getElementById('amount-warning');
-      if (val > remainingAmount) {
+      if (val > availableAmount) {
         warn.style.display = 'block';
         this.setCustomValidity('Exceeds limit');
       } else {
@@ -209,13 +274,13 @@
       }
     });
 
-    // Form submit
+    // Submit
     document.getElementById('withdraw-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('withdraw-btn');
       setLoading(btn, true);
 
-      const amount          = parseFloat(document.getElementById('w-amount').value);
+      const amount           = parseFloat(document.getElementById('w-amount').value);
       const cbeAccountNumber = document.getElementById('w-cbe-number').value.trim();
       const cbeAccountHolder = document.getElementById('w-cbe-holder').value.trim();
 
@@ -223,8 +288,8 @@
         showAlert('Please enter a valid withdrawal amount.', 'error');
         setLoading(btn, false); return;
       }
-      if (amount > remainingAmount) {
-        showAlert(`Amount exceeds daily limit. Maximum: ETB ${formatMoney(remainingAmount)}`, 'error');
+      if (amount > availableAmount) {
+        showAlert(`Amount exceeds available limit. Maximum: ETB ${formatMoney(availableAmount)}`, 'error');
         setLoading(btn, false); return;
       }
       if (!cbeAccountNumber) {
@@ -246,7 +311,7 @@
       if (!result) return;
 
       if (result.ok) {
-        showAlert('✅ Withdrawal request submitted successfully! Awaiting admin approval.', 'success');
+        showAlert('✅ Withdrawal request submitted! Awaiting admin approval.', 'success');
         setTimeout(() => window.location.href = 'transaction-history.html', 2500);
       } else {
         showAlert(result.data.message || 'Failed to submit withdrawal.', 'error');
@@ -254,7 +319,7 @@
     });
   }
 
-  loadLimit();
+  loadWithdrawalInfo();
 </script>
 </body>
 </html>
