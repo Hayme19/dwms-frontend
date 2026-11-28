@@ -33,18 +33,38 @@
       <div class="limit-panel" style="margin-bottom:24px;">
         <h3><i class="fas fa-wallet"></i> Daily Withdrawal Limit</h3>
         <div class="limit-grid">
-          <div class="limit-item"><label>Total Approved Deposits</label><span class="val" id="total-approved">Loading...</span></div>
-          <div class="limit-item"><label>Daily Limit (20%)</label><span class="val" id="daily-limit">Loading...</span></div>
-          <div class="limit-item"><label>Withdrawn Today</label><span class="val" id="withdrawn-today">Loading...</span></div>
-          <div class="limit-item"><label>Remaining Eligible</label><span class="val" id="remaining">Loading...</span></div>
+          <div class="limit-item">
+            <label>Total Approved Deposits</label>
+            <span class="val" id="total-approved">Loading...</span>
+          </div>
+          <div class="limit-item">
+            <label>Daily Limit (20%)</label>
+            <span class="val" id="daily-limit">Loading...</span>
+          </div>
+          <div class="limit-item">
+            <label>Withdrawn Today</label>
+            <span class="val" id="withdrawn-today">Loading...</span>
+          </div>
+          <div class="limit-item">
+            <label>Remaining Eligible</label>
+            <span class="val" id="remaining">Loading...</span>
+          </div>
         </div>
+        <p style="margin-top:14px; font-size:.85rem; opacity:.9;">
+          <i class="fas fa-info-circle"></i>
+          You may withdraw up to 20% of your total approved deposits per day. Resets every 24 hours.
+        </p>
       </div>
 
-      <div class="card" style="max-width:600px; margin:0 auto;">
-        <div class="card-header"><span class="card-title"><i class="fas fa-minus-circle"></i> Withdraw Funds</span></div>
+      <div class="card" style="max-width:650px; margin:0 auto;">
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-minus-circle"></i> Withdraw Funds</span>
+        </div>
         <div class="card-body">
           <div id="form-container">
-            <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading limit...</div>
+            <div class="empty-state">
+              <i class="fas fa-spinner fa-spin"></i> Loading limit...
+            </div>
           </div>
         </div>
       </div>
@@ -79,32 +99,92 @@
 
     const container = document.getElementById('form-container');
 
-    if (remaining <= 0) {
-      container.innerHTML = `<div class="alert alert-warning"><i class="fas fa-exclamation-triangle"></i> You have reached your daily withdrawal limit. Your limit will reset in 24 hours.</div>`;
+    // No approved deposits yet
+    if (totalApproved === 0) {
+      container.innerHTML = `
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <strong> No approved deposits found.</strong>
+          Please make a deposit first and wait for admin approval before requesting a withdrawal.
+          <br><br>
+          <a href="deposit.html" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus-circle"></i> Make a Deposit
+          </a>
+        </div>`;
       return;
     }
 
+    // Daily limit reached
+    if (remaining <= 0) {
+      container.innerHTML = `
+        <div class="alert alert-warning">
+          <i class="fas fa-clock"></i>
+          <strong> Daily limit reached.</strong>
+          You have used your full daily withdrawal limit of ETB ${formatMoney(dailyLimit)}.
+          Your limit will reset in 24 hours.
+        </div>`;
+      return;
+    }
+
+    // Show withdrawal form
     container.innerHTML = `
+      <div class="info-box" style="margin-bottom:20px;">
+        <p><i class="fas fa-university"></i> Withdrawal Payment Method</p>
+        <ul>
+          <li>Withdrawals are processed to your <strong>CBE (Commercial Bank of Ethiopia)</strong> account only.</li>
+          <li>Please provide your correct CBE account details below.</li>
+          <li>The administrator will manually transfer the funds to your account.</li>
+        </ul>
+      </div>
+
       <form id="withdraw-form" novalidate>
+
         <div class="form-group">
-          <label class="form-label">Amount (ETB)</label>
-          <input type="number" id="amount" class="form-control" step="0.01" min="1" max="${remaining}" placeholder="Enter withdrawal amount" required>
-          <p class="form-text" id="amount-hint">Maximum allowed today: ETB ${formatMoney(remaining)}</p>
-          <p id="amount-warning" style="display:none; color:var(--danger); font-size:.85rem;">Amount exceeds your daily withdrawal limit.</p>
+          <label class="form-label">Withdrawal Amount (ETB)</label>
+          <input type="number" id="amount" class="form-control" step="0.01"
+            min="1" max="${remaining}"
+            placeholder="Enter amount (max ETB ${formatMoney(remaining)})" required>
+          <p class="form-text" id="amount-hint">
+            Maximum available today: <strong>ETB ${formatMoney(remaining)}</strong>
+          </p>
+          <p id="amount-warning" style="display:none; color:var(--danger); font-size:.85rem;">
+            <i class="fas fa-exclamation-circle"></i> Amount exceeds your daily withdrawal limit.
+          </p>
         </div>
-        <div class="form-group">
-          <label class="form-label">Payment Method</label>
-          <select id="paymentMethod" class="form-select" required>
-            <option value="">Select payment method</option>
-            <option value="Telebirr">Telebirr</option>
-            <option value="CBE">Commercial Bank of Ethiopia (CBE)</option>
-          </select>
+
+        <div style="background:var(--light); border-radius:8px; padding:20px; margin-bottom:20px; border-left:4px solid var(--primary);">
+          <p style="font-weight:700; margin-bottom:16px; color:var(--dark);">
+            <i class="fas fa-university"></i> Your CBE Account Details
+          </p>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Bank Name</label>
+            <input type="text" class="form-control" value="Commercial Bank of Ethiopia (CBE)" readonly
+              style="background:#e9ecef; cursor:not-allowed;">
+          </div>
+
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Your CBE Account Number <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="cbeAccountNumber" class="form-control"
+              placeholder="Enter your CBE account number" required>
+            <p class="form-text">Enter your personal CBE account number where funds will be sent.</p>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">CBE Account Holder Name <span style="color:var(--danger)">*</span></label>
+            <input type="text" id="cbeAccountHolder" class="form-control"
+              placeholder="Enter account holder full name" required>
+            <p class="form-text">Enter the full name registered on your CBE account.</p>
+          </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">Account Details</label>
-          <input type="text" id="accountDetails" class="form-control" placeholder="e.g. +2519xxxxxxxx or CBE account number" required>
-          <p class="form-text">Enter the Telebirr or CBE account number where funds should be sent.</p>
+
+        <div class="alert alert-info" style="margin-bottom:20px;">
+          <i class="fas fa-info-circle"></i>
+          <strong> Note:</strong> After submitting, the administrator will review your request
+          and manually transfer the funds to your CBE account. You will be notified once
+          the transfer is completed.
         </div>
+
         <button type="submit" class="btn btn-primary btn-block" id="withdraw-btn">
           <i class="fas fa-paper-plane"></i> Submit Withdrawal Request
         </button>
@@ -123,36 +203,54 @@
       }
     });
 
+    // Submit withdrawal
     document.getElementById('withdraw-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('withdraw-btn');
       setLoading(btn, true);
 
-      const amount = document.getElementById('amount').value;
-      const paymentMethod = document.getElementById('paymentMethod').value;
-      const accountDetails = document.getElementById('accountDetails').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value);
+      const cbeAccountNumber = document.getElementById('cbeAccountNumber').value.trim();
+      const cbeAccountHolder = document.getElementById('cbeAccountHolder').value.trim();
 
-      if (!amount || parseFloat(amount) <= 0) {
-        showAlert('Please enter a valid amount.', 'error'); setLoading(btn, false); return;
+      // Validations
+      if (!amount || amount <= 0) {
+        showAlert('Please enter a valid withdrawal amount.', 'error');
+        setLoading(btn, false); return;
       }
-      if (parseFloat(amount) > remainingAmount) {
-        showAlert('Amount exceeds your daily withdrawal limit.', 'error'); setLoading(btn, false); return;
+      if (amount > remainingAmount) {
+        showAlert(`Amount exceeds your daily limit. Maximum: ETB ${formatMoney(remainingAmount)}`, 'error');
+        setLoading(btn, false); return;
       }
-      if (!paymentMethod) {
-        showAlert('Please select a payment method.', 'error'); setLoading(btn, false); return;
+      if (!cbeAccountNumber) {
+        showAlert('Please enter your CBE account number.', 'error');
+        setLoading(btn, false); return;
       }
-      if (!accountDetails) {
-        showAlert('Please enter your account details.', 'error'); setLoading(btn, false); return;
+      if (!cbeAccountHolder) {
+        showAlert('Please enter your CBE account holder name.', 'error');
+        setLoading(btn, false); return;
       }
 
-      const result = await api.post('/withdrawals', { amount: parseFloat(amount), paymentMethod, accountDetails });
+      // accountDetails stores CBE info as JSON string
+      const accountDetails = JSON.stringify({
+        bank: 'Commercial Bank of Ethiopia (CBE)',
+        accountNumber: cbeAccountNumber,
+        accountHolder: cbeAccountHolder
+      });
+
+      const result = await api.post('/withdrawals', {
+        amount,
+        paymentMethod: 'CBE',
+        accountDetails
+      });
+
       setLoading(btn, false);
 
       if (!result) return;
 
       if (result.ok) {
-        showAlert('Withdrawal request submitted! Awaiting admin approval.', 'success');
-        setTimeout(() => window.location.href = 'transaction-history.html', 2000);
+        showAlert('✅ Withdrawal request submitted! Awaiting admin approval.', 'success');
+        setTimeout(() => window.location.href = 'transaction-history.html', 2500);
       } else {
         showAlert(result.data.message || 'Failed to submit withdrawal.', 'error');
       }
