@@ -2,7 +2,7 @@
    API Client — connects frontend to Render backend
    ============================================= */
 
-const API_BASE = 'https://dwms-backend.onrender.com/api';
+const API_BASE = 'https://dwms-backend-k3tp.onrender.com/api';
 // Change the above URL after deploying to Render
 
 const api = {
