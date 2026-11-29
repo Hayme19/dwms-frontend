@@ -8,42 +8,35 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body { background: linear-gradient(160deg,#ede9fe 0%,#f5f3ff 40%,#f8fafc 100%); }
-
     .admin-welcome {
-      background: var(--grad-admin);
-      border-radius: var(--radius-xl); padding: 28px 32px;
-      color: #fff; margin-bottom: 28px;
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 16px;
-      box-shadow: 0 10px 30px rgba(79,70,229,.4);
-      position: relative; overflow: hidden;
+      background: var(--grad-admin); border-radius:var(--radius-xl);
+      padding:28px 32px; color:#fff; margin-bottom:28px;
+      display:flex; justify-content:space-between; align-items:center;
+      flex-wrap:wrap; gap:16px;
+      box-shadow:0 10px 30px rgba(79,70,229,.4);
+      position:relative; overflow:hidden;
     }
     .admin-welcome::before {
       content:''; position:absolute; right:-50px; top:-50px;
       width:220px; height:220px; border-radius:50%;
-      background: rgba(255,255,255,.07);
-    }
-    .admin-welcome::after {
-      content:''; position:absolute; left:-30px; bottom:-30px;
-      width:140px; height:140px; border-radius:50%;
-      background: rgba(255,255,255,.05);
+      background:rgba(255,255,255,.07);
     }
     .admin-welcome h2 { font-size:1.5rem; font-weight:800; margin-bottom:4px; }
     .admin-welcome p  { opacity:.82; font-size:.9rem; }
     .admin-quick { display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:1; }
-    .btn-admin-action {
+    .btn-aq {
       background:rgba(255,255,255,.18); color:#fff; font-weight:600;
       border:2px solid rgba(255,255,255,.4); padding:9px 18px;
-      border-radius:var(--radius-sm); cursor:pointer; font-size:.85rem;
-      display:flex; align-items:center; gap:7px; transition: all .2s;
+      border-radius:var(--radius-sm); font-size:.85rem;
+      display:flex; align-items:center; gap:7px; transition:all .2s;
       text-decoration:none;
     }
-    .btn-admin-action:hover { background:rgba(255,255,255,.28); border-color:rgba(255,255,255,.7); }
-    .btn-admin-action.solid {
+    .btn-aq:hover { background:rgba(255,255,255,.28); }
+    .btn-aq.solid {
       background:#fff; color:#4f46e5; border-color:#fff;
-      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+      box-shadow:0 2px 10px rgba(0,0,0,.12);
     }
-    .btn-admin-action.solid:hover { transform:translateY(-1px); }
+    .btn-aq.solid:hover { transform:translateY(-1px); }
   </style>
 </head>
 <body>
@@ -77,15 +70,9 @@
           <p><i class="fas fa-chart-line"></i> System-wide financial overview — all customers</p>
         </div>
         <div class="admin-quick">
-          <a href="admin-deposits.html" class="btn-admin-action solid">
-            <i class="fas fa-file-invoice-dollar"></i> Deposits
-          </a>
-          <a href="admin-withdrawals.html" class="btn-admin-action">
-            <i class="fas fa-money-bill-wave"></i> Withdrawals
-          </a>
-          <a href="admin-customers.html" class="btn-admin-action">
-            <i class="fas fa-users"></i> Customers
-          </a>
+          <a href="admin-deposits.html"    class="btn-aq solid"><i class="fas fa-file-invoice-dollar"></i> Deposits</a>
+          <a href="admin-withdrawals.html" class="btn-aq"><i class="fas fa-money-bill-wave"></i> Withdrawals</a>
+          <a href="admin-customers.html"   class="btn-aq"><i class="fas fa-users"></i> Customers</a>
         </div>
       </div>
 
@@ -96,28 +83,28 @@
           <i class="fas fa-piggy-bank fc-icon"></i>
           <div class="fc-label"><i class="fas fa-piggy-bank"></i> Total Approved Deposit</div>
           <div class="fc-value" id="a-card1">—</div>
-          <div class="fc-formula">All customers' approved deposits</div>
+          <div class="fc-formula">Sum of all customers' approved deposits</div>
         </div>
 
         <div class="fin-card card-withdraw">
           <i class="fas fa-money-bill-wave fc-icon"></i>
-          <div class="fc-label"><i class="fas fa-money-bill-wave"></i> Total Withdraw</div>
+          <div class="fc-label"><i class="fas fa-money-bill-wave"></i> Total Completed Withdraw</div>
           <div class="fc-value" id="a-card2">—</div>
-          <div class="fc-formula">All approved + completed withdrawals</div>
+          <div class="fc-formula">Sum of all completed withdrawals</div>
         </div>
 
         <div class="fin-card card-remaining">
-          <i class="fas fa-university fc-icon"></i>
-          <div class="fc-label"><i class="fas fa-university"></i> Remaining Deposit</div>
+          <i class="fas fa-percentage fc-icon"></i>
+          <div class="fc-label"><i class="fas fa-calculator"></i> Daily Withdrawal Limit</div>
           <div class="fc-value" id="a-card3">—</div>
-          <div class="fc-formula">Total Approved ÷ 1.20</div>
+          <div class="fc-formula">Total Approved Deposit × 20%</div>
         </div>
 
         <div class="fin-card card-available">
           <i class="fas fa-hand-holding-usd fc-icon"></i>
-          <div class="fc-label"><i class="fas fa-hand-holding-usd"></i> Available Withdrawal</div>
+          <div class="fc-label"><i class="fas fa-hand-holding-usd"></i> Reserved Amount</div>
           <div class="fc-value" id="a-card4">—</div>
-          <div class="fc-formula">Remaining Deposit × 20%</div>
+          <div class="fc-formula">Pending + Approved (not completed)</div>
         </div>
 
       </div>
@@ -140,6 +127,10 @@
           <div class="stat-icon success"><i class="fas fa-check-double"></i></div>
           <div class="stat-content"><h3 id="a-comp-wit">—</h3><p>Completed Withdrawals</p></div>
         </div>
+        <div class="stat-card">
+          <div class="stat-icon primary"><i class="fas fa-thumbs-up"></i></div>
+          <div class="stat-content"><h3 id="a-appr-not-comp">—</h3><p>Approved (not completed)</p></div>
+        </div>
       </div>
 
       <!-- Recent Activity + Audit Log -->
@@ -154,7 +145,6 @@
             </div>
           </div>
         </div>
-
         <div class="card">
           <div class="card-header">
             <span class="card-title"><i class="fas fa-clipboard-list" style="color:var(--primary);margin-right:6px;"></i> Admin Actions</span>
@@ -191,16 +181,20 @@
 
     const { stats: s, recentDeposits, recentWithdrawals, auditLogs } = res.data;
 
+    // ── 4 Financial Cards ────────────────────────────────────────────────────
     document.getElementById('a-card1').textContent = 'ETB ' + formatMoney(s.totalApprovedDeposit);
-    document.getElementById('a-card2').textContent = 'ETB ' + formatMoney(s.totalWithdraw);
-    document.getElementById('a-card3').textContent = 'ETB ' + formatMoney(s.remainingDeposit);
-    document.getElementById('a-card4').textContent = 'ETB ' + formatMoney(s.availableWithdrawal);
+    document.getElementById('a-card2').textContent = 'ETB ' + formatMoney(s.totalCompletedWithdraw);
+    document.getElementById('a-card3').textContent = 'ETB ' + formatMoney(s.dailyWithdrawalLimit);
+    document.getElementById('a-card4').textContent = 'ETB ' + formatMoney(s.reservedAmount);
 
-    document.getElementById('a-customers').textContent = s.totalCustomers;
-    document.getElementById('a-pend-dep').textContent  = s.pendingDeposits;
-    document.getElementById('a-pend-wit').textContent  = s.pendingWithdrawals;
-    document.getElementById('a-comp-wit').textContent  = s.completedWithdrawals;
+    // ── Secondary Counts ──────────────────────────────────────────────────────
+    document.getElementById('a-customers').textContent     = s.totalCustomers;
+    document.getElementById('a-pend-dep').textContent      = s.pendingDeposits;
+    document.getElementById('a-pend-wit').textContent      = s.pendingWithdrawals;
+    document.getElementById('a-comp-wit').textContent      = s.completedWithdrawals;
+    document.getElementById('a-appr-not-comp').textContent = s.approvedNotCompleted || 0;
 
+    // ── Recent Activity ────────────────────────────────────────────────────────
     const allActivity = [
       ...recentDeposits.map(d  => ({ ...d, txType:'deposit',    name: d.userId?.fullName||'N/A' })),
       ...recentWithdrawals.map(w=>({ ...w, txType:'withdrawal',  name: w.userId?.fullName||'N/A' }))
@@ -223,6 +217,7 @@
             </tr>`).join('')}
           </tbody></table></div>`;
 
+    // ── Audit Logs ─────────────────────────────────────────────────────────────
     const audEl = document.getElementById('audit-logs');
     audEl.innerHTML = !auditLogs.length
       ? `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div><p>No audit logs yet.</p></div>`

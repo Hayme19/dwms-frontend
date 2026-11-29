@@ -8,12 +8,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body { background: linear-gradient(160deg,#e0f2fe 0%,#f0f9ff 40%,#f8fafc 100%); }
-
-    /* Hero welcome bar */
     .welcome-bar {
-      background: var(--grad-customer);
-      border-radius: var(--radius-xl); padding: 28px 32px;
-      color: #fff; margin-bottom: 28px;
+      background: var(--grad-customer); border-radius: var(--radius-xl);
+      padding: 28px 32px; color: #fff; margin-bottom: 28px;
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 16px;
       box-shadow: 0 10px 30px rgba(2,100,207,.35);
@@ -31,27 +28,41 @@
       background:#fff; color:var(--primary); font-weight:700;
       border:none; padding:10px 20px; border-radius:var(--radius-sm);
       cursor:pointer; font-size:.88rem; display:flex; align-items:center; gap:6px;
-      box-shadow:0 2px 8px rgba(0,0,0,.12); transition: all .2s;
-      text-decoration:none;
+      box-shadow:0 2px 8px rgba(0,0,0,.12); transition: all .2s; text-decoration:none;
     }
     .btn-white:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,.18); }
-    .btn-white-outline {
+    .btn-woutline {
       background:rgba(255,255,255,.18); color:#fff; font-weight:600;
       border:2px solid rgba(255,255,255,.5); padding:9px 20px;
       border-radius:var(--radius-sm); cursor:pointer; font-size:.88rem;
-      display:flex; align-items:center; gap:6px; transition: all .2s;
-      text-decoration:none;
+      display:flex; align-items:center; gap:6px; transition: all .2s; text-decoration:none;
     }
-    .btn-white-outline:hover { background:rgba(255,255,255,.28); }
+    .btn-woutline:hover { background:rgba(255,255,255,.28); }
+
+    /* Cooldown banner */
+    .cooldown-banner {
+      background: linear-gradient(135deg,#fef3c7,#fde68a);
+      border:1px solid #fcd34d; border-radius:var(--radius);
+      padding:16px 20px; margin-bottom:20px;
+      display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    }
+    .cooldown-banner .cd-icon { font-size:2rem; }
+    .cooldown-banner h4 { margin-bottom:4px; color:#92400e; }
+    .cooldown-banner p  { font-size:.88rem; color:#78350f; }
+    .countdown-box {
+      background:#fff; border-radius:var(--radius-sm); padding:8px 16px;
+      text-align:center; min-width:90px;
+      box-shadow:0 2px 8px rgba(0,0,0,.1);
+    }
+    .countdown-box .cd-num { font-size:1.6rem; font-weight:800; color:#d97706; }
+    .countdown-box .cd-label { font-size:.7rem; color:#92400e; text-transform:uppercase; }
   </style>
 </head>
 <body>
 <div class="app">
   <header class="main-header">
     <div class="header-container">
-      <a href="customer-dashboard.html" class="logo">
-        <div class="logo-icon">DW</div> DWMS
-      </a>
+      <a href="customer-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS</a>
       <nav class="nav-menu">
         <a href="customer-dashboard.html" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
         <a href="deposit.html"            class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
@@ -73,15 +84,11 @@
       <div class="welcome-bar">
         <div style="position:relative;z-index:1;">
           <h2><i class="fas fa-hand-wave"></i> Welcome back, <span id="welcome-name">...</span>!</h2>
-          <p><i class="fas fa-calendar-alt"></i> Your financial summary is updated in real-time.</p>
+          <p><i class="fas fa-sync-alt"></i> Your financial summary updates automatically in real-time.</p>
         </div>
         <div class="welcome-actions">
-          <a href="deposit.html" class="btn-white">
-            <i class="fas fa-plus-circle"></i> New Deposit
-          </a>
-          <a href="withdraw.html" class="btn-white-outline">
-            <i class="fas fa-minus-circle"></i> Withdraw
-          </a>
+          <a href="deposit.html"  class="btn-white"><i class="fas fa-plus-circle"></i> New Deposit</a>
+          <a href="withdraw.html" class="btn-woutline"><i class="fas fa-minus-circle"></i> Withdraw</a>
         </div>
       </div>
 
@@ -92,47 +99,44 @@
           <i class="fas fa-piggy-bank fc-icon"></i>
           <div class="fc-label"><i class="fas fa-piggy-bank"></i> Total Approved Deposit</div>
           <div class="fc-value" id="c-card1">—</div>
-          <div class="fc-formula">Sum of all approved deposits</div>
+          <div class="fc-formula">Sum of all Admin-approved deposits</div>
         </div>
 
         <div class="fin-card card-withdraw">
           <i class="fas fa-money-bill-wave fc-icon"></i>
-          <div class="fc-label"><i class="fas fa-money-bill-wave"></i> Total Withdraw</div>
+          <div class="fc-label"><i class="fas fa-money-bill-wave"></i> Total Completed Withdraw</div>
           <div class="fc-value" id="c-card2">—</div>
-          <div class="fc-formula">Sum of approved + completed withdrawals</div>
+          <div class="fc-formula">Sum of completed withdrawals</div>
         </div>
 
         <div class="fin-card card-remaining">
-          <i class="fas fa-wallet fc-icon"></i>
-          <div class="fc-label"><i class="fas fa-wallet"></i> Remaining Deposit</div>
+          <i class="fas fa-percentage fc-icon"></i>
+          <div class="fc-label"><i class="fas fa-calculator"></i> Daily Withdrawal Limit</div>
           <div class="fc-value" id="c-card3">—</div>
-          <div class="fc-formula">Total Approved ÷ 1.20</div>
+          <div class="fc-formula">Total Approved Deposit × 20%</div>
         </div>
 
         <div class="fin-card card-available">
           <i class="fas fa-hand-holding-usd fc-icon"></i>
-          <div class="fc-label"><i class="fas fa-hand-holding-usd"></i> Available Withdrawal</div>
+          <div class="fc-label"><i class="fas fa-hand-holding-usd"></i> Available Right Now</div>
           <div class="fc-value" id="c-card4">—</div>
-          <div class="fc-formula">Remaining Deposit × 20%</div>
+          <div class="fc-formula">Limit − Reserved (pending/approved)</div>
         </div>
 
       </div>
+
+      <!-- 24-hour Cooldown Status -->
+      <div id="cooldown-section"></div>
 
       <!-- Pending counts -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px;">
         <div class="stat-card">
           <div class="stat-icon warning"><i class="fas fa-hourglass-half"></i></div>
-          <div class="stat-content">
-            <h3 id="c-pend-dep">—</h3>
-            <p>Pending Deposits</p>
-          </div>
+          <div class="stat-content"><h3 id="c-pend-dep">—</h3><p>Pending Deposits</p></div>
         </div>
         <div class="stat-card">
           <div class="stat-icon info"><i class="fas fa-clock"></i></div>
-          <div class="stat-content">
-            <h3 id="c-pend-wit">—</h3>
-            <p>Pending Withdrawals</p>
-          </div>
+          <div class="stat-content"><h3 id="c-pend-wit">—</h3><p>Pending Withdrawals</p></div>
         </div>
       </div>
 
@@ -140,9 +144,7 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title"><i class="fas fa-history" style="color:var(--primary);margin-right:8px;"></i> Recent Transactions</span>
-          <a href="transaction-history.html" class="btn btn-sm btn-primary">
-            <i class="fas fa-list"></i> View All
-          </a>
+          <a href="transaction-history.html" class="btn btn-sm btn-primary"><i class="fas fa-list"></i> View All</a>
         </div>
         <div class="card-body">
           <div id="recent-tx">
@@ -166,6 +168,8 @@
 <script>
   requireCustomer();
 
+  let countdownInterval = null;
+
   async function loadDashboard() {
     const user = api.getUser();
     if (user) {
@@ -175,16 +179,21 @@
 
     const res = await api.get('/users/dashboard');
     if (!res || !res.ok) { showAlert('Failed to load dashboard.', 'error'); return; }
-
     const { summary: s, recentTransactions } = res.data;
 
+    // ── 4 Cards ──────────────────────────────────────────────────────────────
     document.getElementById('c-card1').textContent = 'ETB ' + formatMoney(s.totalApprovedDeposit);
-    document.getElementById('c-card2').textContent = 'ETB ' + formatMoney(s.totalWithdraw);
-    document.getElementById('c-card3').textContent = 'ETB ' + formatMoney(s.remainingDeposit);
-    document.getElementById('c-card4').textContent = 'ETB ' + formatMoney(s.availableWithdrawal);
+    document.getElementById('c-card2').textContent = 'ETB ' + formatMoney(s.totalCompletedWithdraw);
+    document.getElementById('c-card3').textContent = 'ETB ' + formatMoney(s.dailyWithdrawalLimit);
+    document.getElementById('c-card4').textContent = 'ETB ' + formatMoney(s.availableNow);
+
     document.getElementById('c-pend-dep').textContent = s.pendingDeposits  || 0;
     document.getElementById('c-pend-wit').textContent = s.pendingWithdrawals || 0;
 
+    // ── 24-hour Cooldown Banner ───────────────────────────────────────────────
+    renderCooldown(s);
+
+    // ── Recent Transactions ───────────────────────────────────────────────────
     const el = document.getElementById('recent-tx');
     if (!recentTransactions?.length) {
       el.innerHTML = `
@@ -197,21 +206,18 @@
         </div>`;
       return;
     }
-
     el.innerHTML = `
       <div class="table-responsive">
         <table>
-          <thead>
-            <tr><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr>
-          </thead>
+          <thead><tr><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
           <tbody>
             ${recentTransactions.map(tx => `
               <tr>
-                <td>${tx.txType === 'deposit'
+                <td>${tx.txType==='deposit'
                   ? '<span style="color:var(--success);font-weight:600;"><i class="fas fa-plus-circle"></i> Deposit</span>'
                   : '<span style="color:var(--danger);font-weight:600;"><i class="fas fa-minus-circle"></i> Withdrawal</span>'
                 }</td>
-                <td><strong style="font-size:.95rem;">${tx.txType==='deposit'?'+':'-'}ETB ${formatMoney(tx.amount)}</strong></td>
+                <td><strong>${tx.txType==='deposit'?'+':'-'}ETB ${formatMoney(tx.amount)}</strong></td>
                 <td><span style="background:#f1f5f9;padding:3px 10px;border-radius:12px;font-size:.82rem;">${tx.paymentMethod||'CBE'}</span></td>
                 <td>${statusBadge(tx.status)}</td>
                 <td style="font-size:.82rem;color:var(--gray);">${formatDate(tx.createdAt)}</td>
@@ -219,6 +225,77 @@
           </tbody>
         </table>
       </div>`;
+  }
+
+  function renderCooldown(s) {
+    const section = document.getElementById('cooldown-section');
+    if (countdownInterval) clearInterval(countdownInterval);
+
+    if (s.canWithdraw || !s.nextEligibleAt) {
+      if (s.lastRequestAt) {
+        section.innerHTML = `
+          <div style="background:var(--success-light);border:1px solid #6ee7b7;border-radius:var(--radius);
+            padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+            <i class="fas fa-check-circle" style="color:var(--success);font-size:1.3rem;"></i>
+            <div>
+              <strong style="color:#065f46;">You can submit a withdrawal request now!</strong>
+              <p style="font-size:.85rem;color:#047857;margin-top:2px;">
+                Last request: ${formatDate(s.lastRequestAt)}
+              </p>
+            </div>
+          </div>`;
+      } else {
+        section.innerHTML = '';
+      }
+      return;
+    }
+
+    // Countdown running
+    const nextAt = new Date(s.nextEligibleAt);
+
+    function updateCountdown() {
+      const now   = new Date();
+      const msLeft = nextAt - now;
+      if (msLeft <= 0) {
+        clearInterval(countdownInterval);
+        section.innerHTML = `
+          <div style="background:var(--success-light);border:1px solid #6ee7b7;border-radius:var(--radius);
+            padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
+            <i class="fas fa-check-circle" style="color:var(--success);font-size:1.3rem;"></i>
+            <strong style="color:#065f46;">You can now submit a withdrawal request!</strong>
+          </div>`;
+        return;
+      }
+      const h = Math.floor(msLeft / (1000*60*60));
+      const m = Math.floor((msLeft % (1000*60*60)) / (1000*60));
+      const sec = Math.floor((msLeft % (1000*60)) / 1000);
+      section.innerHTML = `
+        <div class="cooldown-banner">
+          <div class="cd-icon">⏳</div>
+          <div style="flex:1;">
+            <h4><i class="fas fa-clock"></i> Withdrawal Cooldown Active</h4>
+            <p>You have already submitted a withdrawal request. Wait 24 hours before submitting another.</p>
+            <p style="margin-top:4px;"><strong>Next eligible:</strong> ${formatDate(nextAt)}</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <div class="countdown-box">
+              <div class="cd-num">${String(h).padStart(2,'0')}</div>
+              <div class="cd-label">Hours</div>
+            </div>
+            <div class="countdown-box">
+              <div class="cd-num">${String(m).padStart(2,'0')}</div>
+              <div class="cd-label">Mins</div>
+            </div>
+            <div class="countdown-box">
+              <div class="cd-num">${String(sec).padStart(2,'0')}</div>
+              <div class="cd-label">Secs</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    updateCountdown();
+    countdownInterval = setInterval(updateCountdown, 1000);
   }
 
   loadDashboard();
