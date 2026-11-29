@@ -72,8 +72,7 @@
           <div class="balance-item">
             <label>Available Right Now</label>
             <span class="val highlight" id="b-available">—</span>
-          </div>
-        </div>
+          </div>        </div>
         <p style="margin-top:14px;font-size:.8rem;opacity:.75;">
           <i class="fas fa-info-circle"></i>
           Formula: Remaining Deposit = Approved Deposits − Completed Withdrawals.
@@ -119,19 +118,18 @@
       totalCompleted,
       remainingDeposit,
       maxWithdrawal,
-      reservedAmount,
       availableNow
     } = result.data;
 
-    availableAmount = availableNow;
+    availableAmount = maxWithdrawal; // Max Withdrawal = Available Right Now (always equal)
 
     // ── Update Banner ──────────────────────────────────────────────────────
     document.getElementById('b-total-approved').textContent    = 'ETB ' + formatMoney(totalApproved);
     document.getElementById('b-total-completed').textContent   = 'ETB ' + formatMoney(totalCompleted);
     document.getElementById('b-remaining-deposit').textContent = 'ETB ' + formatMoney(remainingDeposit);
     document.getElementById('b-max-withdrawal').textContent    = 'ETB ' + formatMoney(maxWithdrawal);
-    document.getElementById('b-reserved').textContent          = 'ETB ' + formatMoney(reservedAmount);
-    document.getElementById('b-available').textContent         = 'ETB ' + formatMoney(availableNow);
+    document.getElementById('b-reserved').textContent          = 'ETB 0.00';
+    document.getElementById('b-available').textContent         = 'ETB ' + formatMoney(maxWithdrawal);
 
     const container = document.getElementById('form-container');
 
@@ -178,9 +176,7 @@
         <div class="alert alert-warning">
           <i class="fas fa-clock"></i>
           <strong> No available withdrawal amount.</strong><br>
-          You have <strong>ETB ${formatMoney(reservedAmount)}</strong> reserved in
-          pending/approved requests.<br>
-          Wait for them to be completed or rejected before submitting a new request.
+          Your maximum withdrawal is <strong>ETB 0.00</strong> at this time.
         </div>`;
       return;
     }
@@ -206,15 +202,14 @@
             Withdrawal Amount (ETB) <span style="color:var(--danger)">*</span>
           </label>
           <input type="number" id="w-amount" class="form-control"
-            step="0.01" min="1" max="${availableNow}"
-            placeholder="Enter amount (max ETB ${formatMoney(availableNow)})" required>
+            step="0.01" min="1" max="${maxWithdrawal}"
+            placeholder="Enter amount (max ETB ${formatMoney(maxWithdrawal)})" required>
           <p class="form-text">
-            Maximum available: <strong>ETB ${formatMoney(availableNow)}</strong>
+            Maximum available: <strong>ETB ${formatMoney(maxWithdrawal)}</strong>
             &nbsp;=&nbsp; Remaining Deposit (ETB ${formatMoney(remainingDeposit)}) × 20%
-            ${reservedAmount > 0 ? `− Reserved (ETB ${formatMoney(reservedAmount)})` : ''}
           </p>
           <p id="amount-warning" style="display:none;color:var(--danger);font-size:.85rem;margin-top:4px;">
-            <i class="fas fa-exclamation-circle"></i> Amount exceeds your available withdrawal limit.
+            <i class="fas fa-exclamation-circle"></i> Amount exceeds your maximum withdrawal limit.
           </p>
         </div>
 

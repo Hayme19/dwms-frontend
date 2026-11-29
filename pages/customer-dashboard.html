@@ -74,11 +74,6 @@
           </div>
 
           <div class="summary-item">
-            <label>Reserved (Pending/Approved)</label>
-            <span class="val" id="s-reserved">—</span>
-          </div>
-
-          <div class="summary-item">
             <label>Available Right Now</label>
             <span class="val highlight" id="s-available">—</span>
           </div>
@@ -185,9 +180,9 @@
     document.getElementById('s-total-deposit').textContent    = 'ETB ' + formatMoney(summary.totalDeposit);
     document.getElementById('s-total-withdraw').textContent   = 'ETB ' + formatMoney(summary.totalWithdraw);
     document.getElementById('s-remaining-deposit').textContent= 'ETB ' + formatMoney(summary.remainingDeposit);
+    // Max Withdrawal = Available Right Now (always equal = remainingDeposit × 20%)
     document.getElementById('s-max-withdrawal').textContent   = 'ETB ' + formatMoney(summary.maxWithdrawal);
-    document.getElementById('s-reserved').textContent         = 'ETB ' + formatMoney(summary.reservedAmount);
-    document.getElementById('s-available').textContent        = 'ETB ' + formatMoney(summary.availableNow);
+    document.getElementById('s-available').textContent        = 'ETB ' + formatMoney(summary.maxWithdrawal);
 
     // ── Stat Cards ───────────────────────────────────────────────────────────
     document.getElementById('stat-total-deposit').textContent  = 'ETB ' + formatMoney(summary.totalDeposit);
