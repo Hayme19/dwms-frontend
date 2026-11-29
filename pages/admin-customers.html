@@ -3,9 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Manage Customers — DWMS Admin</title>
+  <title>Customer Management — DWMS Admin</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .cust-fin {
+      display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;
+    }
+    .cust-fin-item {
+      background:#f1f5f9; border-radius:6px; padding:6px 10px;
+      font-size:.78rem; color:var(--dark);
+    }
+    .cust-fin-item span { font-weight:700; color:var(--primary); }
+    .cust-fin-item.remaining span { color:var(--success); }
+    .cust-fin-item.available span { color:var(--warning); }
+    .cust-fin-item.withdraw span  { color:var(--info); }
+  </style>
 </head>
 <body>
 <div class="app">
@@ -13,12 +26,12 @@
     <div class="header-container">
       <a href="admin-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS Admin</a>
       <nav class="nav-menu">
-        <a href="admin-dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-        <a href="admin-deposits.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Deposits</a>
+        <a href="admin-dashboard.html"   class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="admin-deposits.html"    class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Deposits</a>
         <a href="admin-withdrawals.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Withdrawals</a>
-        <a href="admin-customers.html" class="nav-link active"><i class="fas fa-users"></i> Customers</a>
+        <a href="admin-customers.html"   class="nav-link active"><i class="fas fa-users"></i> Customers</a>
         <span class="user-badge" id="user-name-badge">...</span>
-        <button class="nav-link logout logout-btn" style="border:none; background:none; cursor:pointer;">
+        <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
           <i class="fas fa-sign-out-alt"></i> Logout
         </button>
       </nav>
@@ -30,14 +43,24 @@
       <div id="alert-container"></div>
 
       <div class="card">
-        <div class="card-header"><span class="card-title"><i class="fas fa-users"></i> Customer Management</span></div>
+        <div class="card-header">
+          <span class="card-title"><i class="fas fa-users"></i> Customer Management</span>
+          <span id="cust-count" style="font-size:.88rem;color:var(--gray);"></span>
+        </div>
         <div class="card-body">
+
           <!-- Search -->
-          <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center;">
-            <label style="font-weight:600; font-size:.9rem;">Search:</label>
-            <input type="text" id="search-input" class="form-control" placeholder="Search by name or phone..." style="max-width:300px;">
-            <button class="btn btn-primary btn-sm" onclick="loadCustomers()">Search</button>
-            <button class="btn btn-outline btn-sm" onclick="document.getElementById('search-input').value=''; loadCustomers();">Reset</button>
+          <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+            <label style="font-weight:600;font-size:.9rem;">Search:</label>
+            <input type="text" id="search-input" class="form-control"
+              placeholder="Search by name or phone..." style="max-width:300px;">
+            <button class="btn btn-primary btn-sm" onclick="loadCustomers()">
+              <i class="fas fa-search"></i> Search
+            </button>
+            <button class="btn btn-outline btn-sm"
+              onclick="document.getElementById('search-input').value='';loadCustomers();">
+              Reset
+            </button>
           </div>
 
           <div id="customers-container">
@@ -50,11 +73,15 @@
 
   <!-- Customer Transactions Modal -->
   <div class="modal-overlay" id="tx-modal">
-    <div class="modal-box" style="max-width:800px; max-height:80vh; overflow-y:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <div class="modal-box" style="max-width:860px;max-height:85vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <h3 id="tx-modal-title">Customer Transactions</h3>
         <button class="btn btn-outline btn-sm" onclick="hideModal('tx-modal')">Close</button>
       </div>
+
+      <!-- Customer financial summary inside modal -->
+      <div id="tx-modal-summary" style="margin-bottom:16px;"></div>
+
       <div id="tx-modal-content"></div>
     </div>
   </div>
@@ -78,33 +105,67 @@
     const container = document.getElementById('customers-container');
 
     if (!result || !result.ok) {
-      container.innerHTML = `<div class="alert alert-error">Failed to load customers.</div>`; return;
+      container.innerHTML = `<div class="alert alert-error">Failed to load customers.</div>`;
+      return;
     }
 
     const { customers } = result.data;
+    document.getElementById('cust-count').textContent = `${customers.length} customer(s)`;
 
     if (!customers.length) {
-      container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-users"></i></div><p>No customers found.</p></div>`; return;
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon"><i class="fas fa-users"></i></div>
+          <p>No customers found.</p>
+        </div>`;
+      return;
     }
 
     container.innerHTML = `
       <div class="table-responsive">
         <table>
           <thead>
-            <tr><th>ID</th><th>Name</th><th>Phone</th><th>Approved Deposits</th><th>Total Withdrawals</th><th>Pending</th><th>Member Since</th><th>Actions</th></tr>
+            <tr>
+              <th>ID</th>
+              <th>Name & Phone</th>
+              <th>Total Approved<br>Deposit</th>
+              <th>Total Withdraw<br><small style="font-weight:400;text-transform:none;">(Approved+Completed)</small></th>
+              <th>Remaining<br>Deposit</th>
+              <th>Available<br>Withdrawal</th>
+              <th>Pending</th>
+              <th>Member Since</th>
+              <th>Actions</th>
+            </tr>
           </thead>
           <tbody>
             ${customers.map(c => `
               <tr>
-                <td>#${c._id.slice(-6)}</td>
-                <td>${c.fullName}</td>
-                <td>${c.phoneNumber}</td>
-                <td>ETB ${formatMoney(c.totalApprovedDeposits)}</td>
-                <td>ETB ${formatMoney(c.totalWithdrawals)}</td>
-                <td>${(c.pendingDeposits || 0) + (c.pendingWithdrawals || 0)}</td>
-                <td>${formatDate(c.createdAt).split(',')[0]}</td>
+                <td style="font-size:.8rem;color:var(--gray);">#${c._id.slice(-6)}</td>
                 <td>
-                  <button class="btn btn-sm btn-outline" onclick="viewTransactions('${c._id}', '${c.fullName.replace(/'/g, "\\'")}')">
+                  <strong>${c.fullName}</strong><br>
+                  <small style="color:var(--gray);">${c.phoneNumber}</small>
+                </td>
+                <td style="color:var(--success);font-weight:600;">
+                  ETB ${formatMoney(c.totalApprovedDeposits)}
+                </td>
+                <td style="color:var(--info);font-weight:600;">
+                  ETB ${formatMoney(c.totalWithdrawals)}
+                </td>
+                <td style="color:var(--primary);font-weight:600;">
+                  ETB ${formatMoney(c.remainingDeposit)}
+                </td>
+                <td style="color:var(--warning);font-weight:600;">
+                  ETB ${formatMoney(c.availableWithdrawal)}
+                </td>
+                <td>
+                  ${(c.pendingDeposits||0) + (c.pendingWithdrawals||0) > 0
+                    ? `<span style="color:var(--warning);font-weight:600;">${(c.pendingDeposits||0)+(c.pendingWithdrawals||0)}</span>`
+                    : `<span style="color:var(--gray);">0</span>`}
+                </td>
+                <td style="font-size:.85rem;">${formatDate(c.createdAt).split(',')[0]}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline"
+                    onclick="viewTransactions('${c._id}','${c.fullName.replace(/'/g,"\\'")}',${c.totalApprovedDeposits},${c.totalWithdrawals},${c.remainingDeposit},${c.availableWithdrawal})">
                     <i class="fas fa-history"></i> View History
                   </button>
                 </td>
@@ -115,41 +176,72 @@
       </div>`;
   }
 
-  async function viewTransactions(customerId, customerName) {
+  async function viewTransactions(customerId, customerName, totalDep, totalWit, remaining, available) {
     document.getElementById('tx-modal-title').textContent = `${customerName} — Transactions`;
-    document.getElementById('tx-modal-content').innerHTML = `<div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>`;
+
+    // Show financial summary in modal
+    document.getElementById('tx-modal-summary').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:4px;">
+        <div style="background:#f0fdf4;border-radius:8px;padding:12px;border-left:3px solid var(--success);">
+          <div style="font-size:.75rem;color:var(--gray);margin-bottom:4px;">Total Approved Deposit</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--success);">ETB ${formatMoney(totalDep)}</div>
+        </div>
+        <div style="background:#eff6ff;border-radius:8px;padding:12px;border-left:3px solid var(--info);">
+          <div style="font-size:.75rem;color:var(--gray);margin-bottom:4px;">Total Withdraw</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--info);">ETB ${formatMoney(totalWit)}</div>
+        </div>
+        <div style="background:#eff6ff;border-radius:8px;padding:12px;border-left:3px solid var(--primary);">
+          <div style="font-size:.75rem;color:var(--gray);margin-bottom:4px;">Remaining Deposit</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--primary);">ETB ${formatMoney(remaining)}</div>
+        </div>
+        <div style="background:#fffbeb;border-radius:8px;padding:12px;border-left:3px solid var(--warning);">
+          <div style="font-size:.75rem;color:var(--gray);margin-bottom:4px;">Available Withdrawal</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--warning);">ETB ${formatMoney(available)}</div>
+        </div>
+      </div>`;
+
+    document.getElementById('tx-modal-content').innerHTML =
+      `<div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>`;
     showModal('tx-modal');
 
     const result = await api.get(`/admin/customers/${customerId}/transactions`);
     const container = document.getElementById('tx-modal-content');
 
     if (!result || !result.ok) {
-      container.innerHTML = `<div class="alert alert-error">Failed to load transactions.</div>`; return;
+      container.innerHTML = `<div class="alert alert-error">Failed to load transactions.</div>`;
+      return;
     }
 
     const { deposits, withdrawals } = result.data;
     const all = [
-      ...deposits.map(d => ({ ...d, txType: 'deposit' })),
+      ...deposits.map(d  => ({ ...d, txType: 'deposit' })),
       ...withdrawals.map(w => ({ ...w, txType: 'withdrawal' }))
     ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     if (!all.length) {
-      container.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-inbox"></i></div><p>No transactions found.</p></div>`; return;
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+          <p>No transactions found.</p>
+        </div>`;
+      return;
     }
 
     container.innerHTML = `
       <div class="table-responsive">
         <table>
-          <thead><tr><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+          <thead>
+            <tr><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr>
+          </thead>
           <tbody>
             ${all.map(tx => `
               <tr>
                 <td>${tx.txType === 'deposit'
-                  ? '<span style="color:var(--primary)"><i class="fas fa-plus-circle"></i> Deposit</span>'
+                  ? '<span style="color:var(--success)"><i class="fas fa-plus-circle"></i> Deposit</span>'
                   : '<span style="color:var(--danger)"><i class="fas fa-minus-circle"></i> Withdrawal</span>'
                 }</td>
-                <td>${tx.txType === 'deposit' ? '+' : '-'}ETB ${formatMoney(tx.amount)}</td>
-                <td>${tx.paymentMethod}</td>
+                <td><strong>${tx.txType === 'deposit' ? '+' : '-'}ETB ${formatMoney(tx.amount)}</strong></td>
+                <td>${tx.paymentMethod || 'CBE'}</td>
                 <td>${statusBadge(tx.status)}</td>
                 <td>${formatDate(tx.createdAt)}</td>
               </tr>
