@@ -3,57 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deposit & Withdrawal Management System</title>
+  <title>DWMS — Deposit & Withdrawal Management System</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background: #f1f5f9; }
+    .hero {
+      background: var(--grad-customer);
+      color:#fff; padding:80px 24px 60px; text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; top:-80px; left:-80px;
+      width:300px; height:300px; border-radius:50%;
+      background:rgba(255,255,255,.07);
+    }
+    .hero::after {
+      content:''; position:absolute; bottom:-60px; right:-60px;
+      width:250px; height:250px; border-radius:50%;
+      background:rgba(255,255,255,.06);
+    }
+    .hero h1 { font-size:2.6rem; font-weight:800; margin-bottom:14px; position:relative; z-index:1; }
+    .hero p  { font-size:1.1rem; opacity:.88; margin-bottom:36px; position:relative; z-index:1; }
+    .hero-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; position:relative; z-index:1; }
+    .hero-btn-primary {
+      background:#fff; color:var(--primary); font-weight:700;
+      padding:14px 32px; border-radius:var(--radius-sm); font-size:1rem;
+      text-decoration:none; display:flex; align-items:center; gap:8px;
+      box-shadow:0 4px 20px rgba(0,0,0,.15); transition:all .2s;
+    }
+    .hero-btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.2); }
+    .hero-btn-outline {
+      background:rgba(255,255,255,.18); color:#fff; font-weight:600;
+      border:2px solid rgba(255,255,255,.5); padding:13px 32px;
+      border-radius:var(--radius-sm); font-size:1rem;
+      text-decoration:none; display:flex; align-items:center; gap:8px;
+      transition:all .2s;
+    }
+    .hero-btn-outline:hover { background:rgba(255,255,255,.28); }
+
+    .features { padding:60px 24px; }
+    .features-grid {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:24px; max-width:1100px; margin:0 auto;
+    }
+    .feature-card {
+      background:#fff; border-radius:var(--radius-lg);
+      padding:28px 24px; text-align:center;
+      box-shadow:var(--shadow); border:1px solid var(--border);
+      transition:transform .2s, box-shadow .2s;
+    }
+    .feature-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+    .feature-icon {
+      width:64px; height:64px; border-radius:var(--radius-lg);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.6rem; margin:0 auto 16px;
+    }
+    .feature-card h3 { font-size:1.05rem; font-weight:700; margin-bottom:8px; color:var(--dark); }
+    .feature-card p  { font-size:.88rem; color:var(--gray); line-height:1.6; }
+  </style>
 </head>
 <body>
 <div class="app">
   <header class="main-header">
     <div class="header-container">
-      <a href="index.html" class="logo">
-        <div class="logo-icon">DW</div>
-        DWMS
-      </a>
+      <a href="index.html" class="logo"><div class="logo-icon">DW</div> DWMS</a>
       <nav class="nav-menu">
-        <a href="pages/login.html" class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a>
-        <a href="pages/register-customer.html" class="nav-link"><i class="fas fa-user-plus"></i> Register</a>
+        <a href="pages/login.html"             class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="pages/register-customer.html" class="nav-link btn btn-primary btn-sm" style="color:#fff;">
+          <i class="fas fa-user-plus"></i> Register
+        </a>
       </nav>
     </div>
   </header>
 
-  <main class="main-content">
-    <div class="container">
-      <div style="text-align:center; padding: 60px 20px;">
-        <div style="font-size:4rem; margin-bottom:16px;">🏦</div>
-        <h1 style="font-size:2.2rem; color:var(--primary); margin-bottom:12px;">Deposit & Withdrawal Management System</h1>
-        <p style="color:var(--gray); font-size:1.1rem; margin-bottom:32px;">Secure, fast, and reliable. Manage your Telebirr and CBE transactions in one place.</p>
-        <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
-          <a href="pages/login.html" class="btn btn-primary" style="font-size:1.1rem; padding:14px 32px;">
-            <i class="fas fa-sign-in-alt"></i> Login
-          </a>
-          <a href="pages/register-customer.html" class="btn btn-outline" style="font-size:1.1rem; padding:14px 32px;">
-            <i class="fas fa-user-plus"></i> Create Account
-          </a>
-        </div>
+  <main class="main-content" style="padding:0;">
+    <!-- Hero -->
+    <div class="hero">
+      <h1>🏦 Deposit & Withdrawal<br>Management System</h1>
+      <p>Secure, fast, and reliable. Manage your Telebirr and CBE transactions in one place.</p>
+      <div class="hero-btns">
+        <a href="pages/login.html" class="hero-btn-primary">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </a>
+        <a href="pages/register-customer.html" class="hero-btn-outline">
+          <i class="fas fa-user-plus"></i> Create Account
+        </a>
       </div>
+    </div>
 
-      <div class="dashboard-grid" style="margin-top:40px;">
-        <div class="stat-card">
-          <div class="stat-icon primary"><i class="fas fa-plus-circle"></i></div>
-          <div class="stat-content"><h3>Deposit</h3><p>Deposit via Telebirr or CBE</p></div>
+    <!-- Features -->
+    <div class="features">
+      <h2 style="text-align:center;font-size:1.6rem;font-weight:800;margin-bottom:36px;color:var(--dark);">
+        Everything you need
+      </h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:var(--success-light);color:var(--success);">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <h3>Easy Deposits</h3>
+          <p>Deposit via Telebirr or CBE with receipt upload and admin verification.</p>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon success"><i class="fas fa-minus-circle"></i></div>
-          <div class="stat-content"><h3>Withdraw</h3><p>Withdraw up to 20% daily</p></div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:var(--info-light);color:var(--info);">
+            <i class="fas fa-minus-circle"></i>
+          </div>
+          <h3>Smart Withdrawals</h3>
+          <p>Withdraw up to 20% of your remaining deposit. Auto-calculated every time.</p>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon info"><i class="fas fa-history"></i></div>
-          <div class="stat-content"><h3>History</h3><p>Track all your transactions</p></div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:var(--primary-light);color:var(--primary);">
+            <i class="fas fa-history"></i>
+          </div>
+          <h3>Transaction History</h3>
+          <p>Full history of all your deposits and withdrawals with status tracking.</p>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon warning"><i class="fas fa-shield-alt"></i></div>
-          <div class="stat-content"><h3>Secure</h3><p>JWT-protected, encrypted</p></div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:var(--warning-light);color:var(--warning);">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h3>Secure & Protected</h3>
+          <p>JWT authentication, encrypted passwords, and admin-verified transactions.</p>
         </div>
       </div>
     </div>
@@ -61,14 +132,11 @@
 
   <footer class="main-footer">
     <div class="footer-container">
-      <p>&copy; 2026 Deposit &amp; Withdrawal Management System. All rights reserved.</p>
+      <p>🏦 &copy; 2026 <strong>DWMS</strong> — Deposit & Withdrawal Management System. All rights reserved.</p>
     </div>
   </footer>
 </div>
 <script src="js/api.js"></script>
-<script>
-  // Redirect if already logged in
-  redirectIfLoggedIn();
-</script>
+<script> redirectIfLoggedIn(); </script>
 </body>
 </html>
