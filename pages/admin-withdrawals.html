@@ -206,11 +206,30 @@
 
   // ── Render one withdrawal card ───────────────────────────────────────────────
   function renderWithdrawalCard(w) {
-    const customer     = w.userId?.fullName    || 'N/A';
-    const phone        = w.userId?.phoneNumber || 'N/A';
-    const cbeNumber    = w.cbeAccountNumber    || (tryParseCBE(w.accountDetails, 'number')) || 'N/A';
-    const cbeHolder    = w.cbeAccountHolder    || (tryParseCBE(w.accountDetails, 'holder')) || 'N/A';
-    const shortId      = w._id.slice(-8).toUpperCase();
+    // Resolve customer info
+    const customer = w.userId?.fullName    || 'N/A';
+    const phone    = w.userId?.phoneNumber || 'N/A';
+
+    // Resolve CBE details — try direct fields first, then parse accountDetails
+    let cbeNumber = w.cbeAccountNumber || '';
+    let cbeHolder = w.cbeAccountHolder || '';
+
+    if ((!cbeNumber || !cbeHolder) && w.accountDetails) {
+      try {
+        const p = JSON.parse(w.accountDetails);
+        cbeNumber = cbeNumber || p.accountNumber || '';
+        cbeHolder = cbeHolder || p.accountHolder || '';
+      } catch {
+        const parts = (w.accountDetails || '').split('|').map(s => s.trim());
+        cbeNumber = cbeNumber || parts[1] || '';
+        cbeHolder = cbeHolder || parts[2] || '';
+      }
+    }
+
+    cbeNumber = cbeNumber || '—';
+    cbeHolder = cbeHolder || '—';
+
+    const shortId = w._id.slice(-8).toUpperCase();
 
     let actionsHtml = '';
     if (w.status === 'Pending') {
@@ -240,7 +259,7 @@
         <div class="w-card-header">
           <div>
             <span style="font-weight:700;font-size:1rem;">${customer}</span>
-            <span style="color:var(--gray);font-size:.85rem;margin-left:8px;">${phone}</span>
+            <span style="color:var(--gray);font-size:.85rem;margin-left:8px;"><i class="fas fa-phone"></i> ${phone}</span>
             <br>
             <span style="font-size:.8rem;color:var(--gray);">ID: #${shortId} &nbsp;•&nbsp; ${formatDate(w.createdAt)}</span>
           </div>
@@ -253,7 +272,7 @@
         <div class="cbe-box">
           <p><i class="fas fa-university"></i> <strong>Bank:</strong> Commercial Bank of Ethiopia (CBE)</p>
           <p><i class="fas fa-hashtag"></i> <strong>CBE Account Number:</strong> ${cbeNumber}</p>
-          <p><i class="fas fa-user"></i> <strong>Account Holder:</strong> ${cbeHolder}</p>
+          <p><i class="fas fa-user"></i> <strong>Account Holder Name:</strong> ${cbeHolder}</p>
         </div>
 
         ${w.rejectionReason ? `<p style="margin-top:8px;font-size:.85rem;color:var(--danger);"><i class="fas fa-ban"></i> <strong>Rejection Reason:</strong> ${w.rejectionReason}</p>` : ''}
