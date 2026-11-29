@@ -6,45 +6,6 @@
   <title>Admin Dashboard — DWMS</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    .finance-banner {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-bottom: 28px;
-    }
-    .finance-card {
-      border-radius: 12px;
-      padding: 28px 24px;
-      color: #fff;
-      position: relative;
-      overflow: hidden;
-    }
-    .finance-card .fc-label {
-      font-size: .88rem;
-      opacity: .88;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: .5px;
-    }
-    .finance-card .fc-amount {
-      font-size: 2rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .finance-card .fc-formula {
-      font-size: .78rem;
-      opacity: .75;
-    }
-    .fc-remaining { background: linear-gradient(135deg,#16a34a,#15803d); }
-    .fc-withdraw  { background: linear-gradient(135deg,#2563eb,#1d4ed8); }
-    .fc-icon {
-      position: absolute; right: 20px; top: 50%;
-      transform: translateY(-50%);
-      font-size: 3.5rem; opacity: .15;
-    }
-    @media(max-width:600px){ .finance-banner{ grid-template-columns:1fr; } }
-  </style>
 </head>
 <body>
 <div class="app">
@@ -52,10 +13,10 @@
     <div class="header-container">
       <a href="admin-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS Admin</a>
       <nav class="nav-menu">
-        <a href="admin-dashboard.html" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-        <a href="admin-deposits.html"  class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Deposits</a>
-        <a href="admin-withdrawals.html" class="nav-link"><i class="fas fa-money-bill-wave"></i> Withdrawals</a>
-        <a href="admin-customers.html" class="nav-link"><i class="fas fa-users"></i> Customers</a>
+        <a href="admin-dashboard.html"    class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="admin-deposits.html"     class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Deposits</a>
+        <a href="admin-withdrawals.html"  class="nav-link"><i class="fas fa-money-bill-wave"></i> Withdrawals</a>
+        <a href="admin-customers.html"    class="nav-link"><i class="fas fa-users"></i> Customers</a>
         <span class="user-badge" id="user-name-badge">...</span>
         <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
           <i class="fas fa-sign-out-alt"></i> Logout
@@ -68,93 +29,122 @@
     <div class="container">
       <div id="alert-container"></div>
 
-      <!-- ── MAIN FINANCE BANNER ─────────────────────────────────────────── -->
-      <div class="finance-banner">
-
-        <!-- Remaining Deposit -->
-        <div class="finance-card fc-remaining">
-          <i class="fas fa-piggy-bank fc-icon"></i>
-          <div class="fc-label">Remaining Deposit</div>
-          <div class="fc-amount" id="fc-remaining">—</div>
-          <div class="fc-formula">Total Approved Deposits − Completed Withdrawals</div>
-        </div>
-
-        <!-- Total Withdraw -->
-        <div class="finance-card fc-withdraw">
-          <i class="fas fa-money-bill-wave fc-icon"></i>
-          <div class="fc-label">Total Withdraw</div>
-          <div class="fc-amount" id="fc-withdraw">—</div>
-          <div class="fc-formula">Sum of all Completed Withdrawals</div>
-        </div>
-
-      </div>
-
-      <!-- ── SECONDARY STAT CARDS ──────────────────────────────────────── -->
+      <!-- ── 4 FINANCIAL SUMMARY CARDS (all customers) ──────────────────── -->
       <div class="dashboard-grid">
 
+        <!-- Card 1: Total Approved Deposit -->
         <div class="stat-card">
-          <div class="stat-icon primary"><i class="fas fa-users"></i></div>
+          <div class="stat-icon success"><i class="fas fa-piggy-bank"></i></div>
           <div class="stat-content">
-            <h3 id="stat-customers">—</h3>
-            <p>Total Customers</p>
+            <h3 id="a-total-deposit">—</h3>
+            <p>Total Approved Deposit</p>
+            <small style="color:var(--gray);font-size:.78rem;">
+              Sum of all customers' approved deposits
+            </small>
           </div>
         </div>
 
+        <!-- Card 2: Total Withdraw -->
         <div class="stat-card">
-          <div class="stat-icon success"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-icon info"><i class="fas fa-money-bill-wave"></i></div>
           <div class="stat-content">
-            <h3 id="stat-approved-dep">—</h3>
-            <p>Approved Deposits</p>
-            <small id="stat-approved-dep-amt" style="color:var(--gray);font-size:.78rem;">ETB 0.00</small>
+            <h3 id="a-total-withdraw">—</h3>
+            <p>Total Withdraw</p>
+            <small style="color:var(--gray);font-size:.78rem;">
+              Sum of all completed withdrawals
+            </small>
           </div>
         </div>
 
+        <!-- Card 3: Remaining Deposit -->
         <div class="stat-card">
-          <div class="stat-icon warning"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-icon primary"><i class="fas fa-university"></i></div>
           <div class="stat-content">
-            <h3 id="stat-pending">—</h3>
-            <p>Pending Transactions</p>
-            <small style="color:var(--gray);font-size:.78rem;">Deposits + Withdrawals</small>
+            <h3 id="a-remaining-deposit">—</h3>
+            <p>Remaining Deposit</p>
+            <small style="color:var(--gray);font-size:.78rem;">
+              Total Approved − Total Withdraw
+            </small>
           </div>
         </div>
 
-        <div class="stat-card">
-          <div class="stat-icon info"><i class="fas fa-check-double"></i></div>
+        <!-- Card 4: Available Withdrawal (20%) -->
+        <div class="stat-card" style="border-left:4px solid var(--warning);">
+          <div class="stat-icon warning"><i class="fas fa-hand-holding-usd"></i></div>
           <div class="stat-content">
-            <h3 id="stat-completed-wit">—</h3>
-            <p>Completed Withdrawals</p>
-            <small style="color:var(--gray);font-size:.78rem;">Count</small>
+            <h3 id="a-available" style="color:var(--warning);">—</h3>
+            <p>Available Withdrawal (20%)</p>
+            <small style="color:var(--gray);font-size:.78rem;">
+              Remaining Deposit × 20%
+            </small>
           </div>
         </div>
 
       </div>
 
-      <!-- ── QUICK ACTIONS ──────────────────────────────────────────────── -->
+      <!-- ── SECONDARY COUNTS ROW ──────────────────────────────────────── -->
+      <div class="dashboard-grid" style="margin-top:-8px;">
+        <div class="stat-card">
+          <div class="stat-icon primary" style="width:40px;height:40px;font-size:1rem;">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="a-customers" style="font-size:1.4rem;">—</h3>
+            <p style="font-size:.88rem;">Total Customers</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning" style="width:40px;height:40px;font-size:1rem;">
+            <i class="fas fa-hourglass-half"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="a-pending-dep" style="font-size:1.4rem;">—</h3>
+            <p style="font-size:.88rem;">Pending Deposits</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning" style="width:40px;height:40px;font-size:1rem;">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="a-pending-wit" style="font-size:1.4rem;">—</h3>
+            <p style="font-size:.88rem;">Pending Withdrawals</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon success" style="width:40px;height:40px;font-size:1rem;">
+            <i class="fas fa-check-double"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="a-completed-wit" style="font-size:1.4rem;">—</h3>
+            <p style="font-size:.88rem;">Completed Withdrawals</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── QUICK ACTIONS ─────────────────────────────────────────────── -->
       <div style="display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap;">
-        <a href="admin-deposits.html" class="btn btn-primary">
+        <a href="admin-deposits.html"    class="btn btn-primary">
           <i class="fas fa-file-invoice-dollar"></i> Manage Deposits
         </a>
         <a href="admin-withdrawals.html" class="btn btn-outline">
           <i class="fas fa-money-bill-wave"></i> Manage Withdrawals
         </a>
-        <a href="admin-customers.html" class="btn btn-outline">
+        <a href="admin-customers.html"   class="btn btn-outline">
           <i class="fas fa-users"></i> View Customers
         </a>
       </div>
 
-      <!-- ── RECENT ACTIVITY + AUDIT LOG ───────────────────────────────── -->
+      <!-- ── RECENT ACTIVITY + AUDIT LOG ──────────────────────────────── -->
       <div class="two-col">
         <div class="card">
-          <div class="card-header">
-            <span class="card-title">Recent Activity</span>
-          </div>
+          <div class="card-header"><span class="card-title">Recent Activity</span></div>
           <div class="card-body">
             <div id="recent-activity">
               <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
             </div>
           </div>
         </div>
-
         <div class="card">
           <div class="card-header"><span class="card-title">Recent Admin Actions</span></div>
           <div class="card-body">
@@ -186,23 +176,28 @@
 
     const { stats, recentDeposits, recentWithdrawals, auditLogs } = result.data;
 
-    // ── Finance Banner ───────────────────────────────────────────────────────
-    // Remaining Deposit = Approved Deposits − Completed Withdrawals
-    document.getElementById('fc-remaining').textContent =
-      'ETB ' + formatMoney(stats.adminTotalDeposit);
+    // ── 4 Financial Summary Cards (system-wide, all customers) ──────────────
+    // Card 1: Total Approved Deposit — SUM of all customers' Approved deposits
+    document.getElementById('a-total-deposit').textContent =
+      'ETB ' + formatMoney(stats.totalApprovedDeposit);
 
-    // Total Withdraw = sum of Completed withdrawals only
-    document.getElementById('fc-withdraw').textContent =
-      'ETB ' + formatMoney(stats.adminTotalWithdraw);
+    // Card 2: Total Withdraw — SUM of all Completed withdrawals
+    document.getElementById('a-total-withdraw').textContent =
+      'ETB ' + formatMoney(stats.totalWithdraw);
 
-    // ── Secondary Stats ──────────────────────────────────────────────────────
-    document.getElementById('stat-customers').textContent    = stats.totalCustomers;
-    document.getElementById('stat-approved-dep').textContent = stats.approvedDeposits   || 0;
-    document.getElementById('stat-approved-dep-amt').textContent =
-      'ETB ' + formatMoney(stats.sumApprovedDeposits);
-    document.getElementById('stat-pending').textContent      =
-      (stats.pendingDeposits || 0) + (stats.pendingWithdrawals || 0);
-    document.getElementById('stat-completed-wit').textContent = stats.completedWithdrawals || 0;
+    // Card 3: Remaining Deposit = Total Approved Deposit − Total Withdraw
+    document.getElementById('a-remaining-deposit').textContent =
+      'ETB ' + formatMoney(stats.remainingDeposit);
+
+    // Card 4: Available Withdrawal = Remaining Deposit × 20%
+    document.getElementById('a-available').textContent =
+      'ETB ' + formatMoney(stats.availableWithdrawal);
+
+    // Counts
+    document.getElementById('a-customers').textContent    = stats.totalCustomers;
+    document.getElementById('a-pending-dep').textContent  = stats.pendingDeposits;
+    document.getElementById('a-pending-wit').textContent  = stats.pendingWithdrawals;
+    document.getElementById('a-completed-wit').textContent = stats.completedWithdrawals;
 
     // ── Recent Activity ──────────────────────────────────────────────────────
     const allActivity = [
@@ -226,9 +221,7 @@
         <div class="table-responsive">
           <table>
             <thead>
-              <tr>
-                <th>Customer</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th>
-              </tr>
+              <tr><th>Customer</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr>
             </thead>
             <tbody>
               ${allActivity.map(a => `

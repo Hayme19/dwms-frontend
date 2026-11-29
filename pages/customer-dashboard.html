@@ -6,25 +6,6 @@
   <title>Customer Dashboard — DWMS</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    .summary-banner {
-      background: linear-gradient(135deg,#1e40af,#2563eb);
-      color:#fff; border-radius:12px; padding:28px 24px; margin-bottom:28px;
-    }
-    .summary-banner h2 { margin-bottom:18px; font-size:1.2rem; }
-    .summary-grid {
-      display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px;
-    }
-    .summary-item {
-      background:rgba(255,255,255,.12); border-radius:8px; padding:16px;
-    }
-    .summary-item label { display:block; font-size:.78rem; opacity:.82; margin-bottom:6px; }
-    .summary-item .val  { font-size:1.25rem; font-weight:700; }
-    .summary-item .val.highlight { color:#fde68a; font-size:1.4rem; }
-    .summary-banner .note {
-      margin-top:14px; font-size:.78rem; opacity:.72;
-    }
-  </style>
 </head>
 <body>
 <div class="app">
@@ -48,87 +29,82 @@
     <div class="container">
       <div id="alert-container"></div>
 
-      <!-- ── MAIN SUMMARY BANNER ───────────────────────────────────────────── -->
-      <div class="summary-banner">
-        <h2><i class="fas fa-chart-pie"></i> Account Summary</h2>
-        <div class="summary-grid">
-
-          <div class="summary-item">
-            <label>Total Deposit</label>
-            <span class="val" id="s-total-deposit">—</span>
-          </div>
-
-          <div class="summary-item">
-            <label>Total Withdraw</label>
-            <span class="val" id="s-total-withdraw">—</span>
-          </div>
-
-          <div class="summary-item">
-            <label>Remaining Deposit</label>
-            <span class="val" id="s-remaining-deposit">—</span>
-          </div>
-
-          <div class="summary-item">
-            <label>Max Withdrawal (20%)</label>
-            <span class="val highlight" id="s-max-withdrawal">—</span>
-          </div>
-
-          <div class="summary-item">
-            <label>Available Right Now</label>
-            <span class="val highlight" id="s-available">—</span>
-          </div>
-
-        </div>
-        <p class="note">
-          <i class="fas fa-info-circle"></i>
-          Remaining Deposit = Total Deposit − Total Withdraw.
-          Max Withdrawal = Remaining Deposit × 20%.
-          Available = Max Withdrawal − Reserved amounts.
-        </p>
-      </div>
-
-      <!-- ── STAT CARDS ────────────────────────────────────────────────────── -->
+      <!-- ── 4 FINANCIAL SUMMARY CARDS ──────────────────────────────────── -->
       <div class="dashboard-grid">
 
+        <!-- Card 1: Total Approved Deposit -->
         <div class="stat-card">
           <div class="stat-icon success"><i class="fas fa-piggy-bank"></i></div>
           <div class="stat-content">
-            <h3 id="stat-total-deposit">—</h3>
-            <p>Total Deposit</p>
-            <small style="color:var(--gray);font-size:.78rem;">Sum of approved deposits</small>
+            <h3 id="c-total-deposit">—</h3>
+            <p>Total Approved Deposit</p>
+            <small style="color:var(--gray);font-size:.78rem;">
+              Sum of all approved deposits
+            </small>
           </div>
         </div>
 
+        <!-- Card 2: Total Withdraw -->
         <div class="stat-card">
           <div class="stat-icon info"><i class="fas fa-money-bill-wave"></i></div>
           <div class="stat-content">
-            <h3 id="stat-total-withdraw">—</h3>
+            <h3 id="c-total-withdraw">—</h3>
             <p>Total Withdraw</p>
-            <small style="color:var(--gray);font-size:.78rem;">Sum of completed withdrawals</small>
+            <small style="color:var(--gray);font-size:.78rem;">
+              Sum of completed withdrawals
+            </small>
           </div>
         </div>
 
+        <!-- Card 3: Remaining Deposit -->
         <div class="stat-card">
-          <div class="stat-icon primary"><i class="fas fa-hand-holding-usd"></i></div>
+          <div class="stat-icon primary"><i class="fas fa-wallet"></i></div>
           <div class="stat-content">
-            <h3 id="stat-available">—</h3>
-            <p>Available to Withdraw</p>
-            <small style="color:var(--gray);font-size:.78rem;">Remaining deposit × 20% − reserved</small>
+            <h3 id="c-remaining-deposit">—</h3>
+            <p>Remaining Deposit</p>
+            <small style="color:var(--gray);font-size:.78rem;">
+              Total Deposit − Total Withdraw
+            </small>
           </div>
         </div>
 
-        <div class="stat-card">
-          <div class="stat-icon warning"><i class="fas fa-hourglass-half"></i></div>
+        <!-- Card 4: Available Withdrawal (20%) -->
+        <div class="stat-card" style="border-left: 4px solid var(--warning);">
+          <div class="stat-icon warning"><i class="fas fa-hand-holding-usd"></i></div>
           <div class="stat-content">
-            <h3 id="stat-pending">—</h3>
-            <p>Pending Transactions</p>
-            <small style="color:var(--gray);font-size:.78rem;">Deposits + Withdrawals</small>
+            <h3 id="c-available" style="color:var(--warning);">—</h3>
+            <p>Available Withdrawal (20%)</p>
+            <small style="color:var(--gray);font-size:.78rem;">
+              Remaining Deposit × 20%
+            </small>
           </div>
         </div>
 
       </div>
 
-      <!-- ── QUICK ACTIONS ─────────────────────────────────────────────────── -->
+      <!-- ── PENDING INFO ROW ───────────────────────────────────────────── -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px;">
+        <div class="stat-card">
+          <div class="stat-icon warning" style="width:40px;height:40px;font-size:1rem;">
+            <i class="fas fa-hourglass-half"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="c-pending-dep" style="font-size:1.4rem;">—</h3>
+            <p style="font-size:.88rem;">Pending Deposits</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning" style="width:40px;height:40px;font-size:1rem;">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-content">
+            <h3 id="c-pending-wit" style="font-size:1.4rem;">—</h3>
+            <p style="font-size:.88rem;">Pending Withdrawals</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── QUICK ACTIONS ─────────────────────────────────────────────── -->
       <div style="display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap;">
         <a href="deposit.html" class="btn btn-primary">
           <i class="fas fa-plus-circle"></i> New Deposit
@@ -141,7 +117,7 @@
         </a>
       </div>
 
-      <!-- ── RECENT TRANSACTIONS ───────────────────────────────────────────── -->
+      <!-- ── RECENT TRANSACTIONS ───────────────────────────────────────── -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">Recent Transactions</span>
@@ -176,20 +152,26 @@
 
     const { summary, recentTransactions } = result.data;
 
-    // ── Summary Banner ───────────────────────────────────────────────────────
-    document.getElementById('s-total-deposit').textContent    = 'ETB ' + formatMoney(summary.totalDeposit);
-    document.getElementById('s-total-withdraw').textContent   = 'ETB ' + formatMoney(summary.totalWithdraw);
-    document.getElementById('s-remaining-deposit').textContent= 'ETB ' + formatMoney(summary.remainingDeposit);
-    // Max Withdrawal = Available Right Now (always equal = remainingDeposit × 20%)
-    document.getElementById('s-max-withdrawal').textContent   = 'ETB ' + formatMoney(summary.maxWithdrawal);
-    document.getElementById('s-available').textContent        = 'ETB ' + formatMoney(summary.maxWithdrawal);
+    // ── 4 Financial Summary Cards ────────────────────────────────────────────
+    // Card 1: Total Approved Deposit — SUM of Approved deposits (never decreases)
+    document.getElementById('c-total-deposit').textContent =
+      'ETB ' + formatMoney(summary.totalDeposit);
 
-    // ── Stat Cards ───────────────────────────────────────────────────────────
-    document.getElementById('stat-total-deposit').textContent  = 'ETB ' + formatMoney(summary.totalDeposit);
-    document.getElementById('stat-total-withdraw').textContent = 'ETB ' + formatMoney(summary.totalWithdraw);
-    document.getElementById('stat-available').textContent      = 'ETB ' + formatMoney(summary.availableNow);
-    document.getElementById('stat-pending').textContent        =
-      (summary.pendingDeposits || 0) + (summary.pendingWithdrawals || 0);
+    // Card 2: Total Withdraw — SUM of Completed withdrawals only
+    document.getElementById('c-total-withdraw').textContent =
+      'ETB ' + formatMoney(summary.totalWithdraw);
+
+    // Card 3: Remaining Deposit = Total Deposit − Total Withdraw
+    document.getElementById('c-remaining-deposit').textContent =
+      'ETB ' + formatMoney(summary.remainingDeposit);
+
+    // Card 4: Available Withdrawal = Remaining Deposit × 20%
+    document.getElementById('c-available').textContent =
+      'ETB ' + formatMoney(summary.maxWithdrawal);
+
+    // Pending counts
+    document.getElementById('c-pending-dep').textContent = summary.pendingDeposits || 0;
+    document.getElementById('c-pending-wit').textContent = summary.pendingWithdrawals || 0;
 
     // ── Recent Transactions ──────────────────────────────────────────────────
     const container = document.getElementById('recent-tx-container');
