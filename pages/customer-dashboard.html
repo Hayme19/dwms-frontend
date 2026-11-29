@@ -6,6 +6,44 @@
   <title>Customer Dashboard — DWMS</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* 4-card financial summary row */
+    .fin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .fin-card {
+      background: var(--white);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 22px 20px;
+      border-top: 4px solid var(--border);
+    }
+    .fin-card .fc-label {
+      font-size: .82rem;
+      color: var(--gray);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+    .fin-card .fc-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+    .fin-card .fc-formula {
+      font-size: .75rem;
+      color: var(--gray);
+    }
+    .fin-card.card-deposit  { border-top-color: var(--success); }
+    .fin-card.card-withdraw { border-top-color: var(--info); }
+    .fin-card.card-remaining{ border-top-color: var(--primary); }
+    .fin-card.card-available{ border-top-color: var(--warning); }
+    .fin-card.card-available .fc-value { color: var(--warning); }
+  </style>
 </head>
 <body>
 <div class="app">
@@ -30,66 +68,42 @@
       <div id="alert-container"></div>
 
       <!-- ── 4 FINANCIAL SUMMARY CARDS ──────────────────────────────────── -->
-      <div class="dashboard-grid">
+      <div class="fin-grid">
 
-        <!-- Card 1: Total Approved Deposit -->
-        <div class="stat-card">
-          <div class="stat-icon success"><i class="fas fa-piggy-bank"></i></div>
-          <div class="stat-content">
-            <h3 id="c-total-deposit">—</h3>
-            <p>Total Approved Deposit</p>
-            <small style="color:var(--gray);font-size:.78rem;">
-              Sum of all approved deposits
-            </small>
-          </div>
+        <div class="fin-card card-deposit">
+          <div class="fc-label"><i class="fas fa-piggy-bank"></i> Total Approved Deposit</div>
+          <div class="fc-value" id="c-card1">—</div>
+          <div class="fc-formula">Sum of all approved deposits</div>
         </div>
 
-        <!-- Card 2: Total Withdraw -->
-        <div class="stat-card">
-          <div class="stat-icon info"><i class="fas fa-money-bill-wave"></i></div>
-          <div class="stat-content">
-            <h3 id="c-total-withdraw">—</h3>
-            <p>Total Withdraw</p>
-            <small style="color:var(--gray);font-size:.78rem;">
-              Sum of completed withdrawals
-            </small>
-          </div>
+        <div class="fin-card card-withdraw">
+          <div class="fc-label"><i class="fas fa-money-bill-wave"></i> Total Withdraw</div>
+          <div class="fc-value" id="c-card2">—</div>
+          <div class="fc-formula">Sum of completed withdrawals</div>
         </div>
 
-        <!-- Card 3: Remaining Deposit -->
-        <div class="stat-card">
-          <div class="stat-icon primary"><i class="fas fa-wallet"></i></div>
-          <div class="stat-content">
-            <h3 id="c-remaining-deposit">—</h3>
-            <p>Remaining Deposit</p>
-            <small style="color:var(--gray);font-size:.78rem;">
-              Total Deposit − Total Withdraw
-            </small>
-          </div>
+        <div class="fin-card card-remaining">
+          <div class="fc-label"><i class="fas fa-wallet"></i> Remaining Deposit</div>
+          <div class="fc-value" id="c-card3">—</div>
+          <div class="fc-formula">Total Approved − Total Withdraw</div>
         </div>
 
-        <!-- Card 4: Available Withdrawal (20%) -->
-        <div class="stat-card" style="border-left: 4px solid var(--warning);">
-          <div class="stat-icon warning"><i class="fas fa-hand-holding-usd"></i></div>
-          <div class="stat-content">
-            <h3 id="c-available" style="color:var(--warning);">—</h3>
-            <p>Available Withdrawal (20%)</p>
-            <small style="color:var(--gray);font-size:.78rem;">
-              Remaining Deposit × 20%
-            </small>
-          </div>
+        <div class="fin-card card-available">
+          <div class="fc-label"><i class="fas fa-hand-holding-usd"></i> Available Withdrawal</div>
+          <div class="fc-value" id="c-card4">—</div>
+          <div class="fc-formula">Remaining Deposit × 20%</div>
         </div>
 
       </div>
 
-      <!-- ── PENDING INFO ROW ───────────────────────────────────────────── -->
+      <!-- ── PENDING COUNTS ────────────────────────────────────────────── -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px;">
         <div class="stat-card">
           <div class="stat-icon warning" style="width:40px;height:40px;font-size:1rem;">
             <i class="fas fa-hourglass-half"></i>
           </div>
           <div class="stat-content">
-            <h3 id="c-pending-dep" style="font-size:1.4rem;">—</h3>
+            <h3 id="c-pend-dep" style="font-size:1.4rem;">—</h3>
             <p style="font-size:.88rem;">Pending Deposits</p>
           </div>
         </div>
@@ -98,7 +112,7 @@
             <i class="fas fa-clock"></i>
           </div>
           <div class="stat-content">
-            <h3 id="c-pending-wit" style="font-size:1.4rem;">—</h3>
+            <h3 id="c-pend-wit" style="font-size:1.4rem;">—</h3>
             <p style="font-size:.88rem;">Pending Withdrawals</p>
           </div>
         </div>
@@ -106,15 +120,9 @@
 
       <!-- ── QUICK ACTIONS ─────────────────────────────────────────────── -->
       <div style="display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap;">
-        <a href="deposit.html" class="btn btn-primary">
-          <i class="fas fa-plus-circle"></i> New Deposit
-        </a>
-        <a href="withdraw.html" class="btn btn-outline">
-          <i class="fas fa-minus-circle"></i> Request Withdrawal
-        </a>
-        <a href="transaction-history.html" class="btn btn-outline">
-          <i class="fas fa-history"></i> View History
-        </a>
+        <a href="deposit.html"            class="btn btn-primary"><i class="fas fa-plus-circle"></i> New Deposit</a>
+        <a href="withdraw.html"           class="btn btn-outline"><i class="fas fa-minus-circle"></i> Request Withdrawal</a>
+        <a href="transaction-history.html" class="btn btn-outline"><i class="fas fa-history"></i> View History</a>
       </div>
 
       <!-- ── RECENT TRANSACTIONS ───────────────────────────────────────── -->
@@ -124,7 +132,7 @@
           <a href="transaction-history.html" class="btn btn-sm btn-outline">View All</a>
         </div>
         <div class="card-body">
-          <div id="recent-tx-container">
+          <div id="recent-tx">
             <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
           </div>
         </div>
@@ -144,56 +152,39 @@
   requireCustomer();
 
   async function loadDashboard() {
-    const result = await api.get('/users/dashboard');
-    if (!result || !result.ok) {
-      showAlert('Failed to load dashboard. Please refresh.', 'error');
-      return;
-    }
+    const res = await api.get('/users/dashboard');
+    if (!res || !res.ok) { showAlert('Failed to load dashboard.', 'error'); return; }
 
-    const { summary, recentTransactions } = result.data;
+    const { summary: s, recentTransactions } = res.data;
 
-    // ── 4 Financial Summary Cards ────────────────────────────────────────────
-    // Card 1: Total Approved Deposit — SUM of Approved deposits (never decreases)
-    document.getElementById('c-total-deposit').textContent =
-      'ETB ' + formatMoney(summary.totalDeposit);
+    // ── 4 Financial Cards ────────────────────────────────────────────────────
+    document.getElementById('c-card1').textContent = 'ETB ' + formatMoney(s.totalApprovedDeposit);
+    document.getElementById('c-card2').textContent = 'ETB ' + formatMoney(s.totalWithdraw);
+    document.getElementById('c-card3').textContent = 'ETB ' + formatMoney(s.remainingDeposit);
+    document.getElementById('c-card4').textContent = 'ETB ' + formatMoney(s.availableWithdrawal);
 
-    // Card 2: Total Withdraw — SUM of Completed withdrawals only
-    document.getElementById('c-total-withdraw').textContent =
-      'ETB ' + formatMoney(summary.totalWithdraw);
-
-    // Card 3: Remaining Deposit = Total Deposit − Total Withdraw
-    document.getElementById('c-remaining-deposit').textContent =
-      'ETB ' + formatMoney(summary.remainingDeposit);
-
-    // Card 4: Available Withdrawal = Remaining Deposit × 20%
-    document.getElementById('c-available').textContent =
-      'ETB ' + formatMoney(summary.maxWithdrawal);
-
-    // Pending counts
-    document.getElementById('c-pending-dep').textContent = summary.pendingDeposits || 0;
-    document.getElementById('c-pending-wit').textContent = summary.pendingWithdrawals || 0;
+    // ── Pending Counts ───────────────────────────────────────────────────────
+    document.getElementById('c-pend-dep').textContent = s.pendingDeposits  || 0;
+    document.getElementById('c-pend-wit').textContent = s.pendingWithdrawals || 0;
 
     // ── Recent Transactions ──────────────────────────────────────────────────
-    const container = document.getElementById('recent-tx-container');
-    if (!recentTransactions || !recentTransactions.length) {
-      container.innerHTML = `
+    const el = document.getElementById('recent-tx');
+    if (!recentTransactions?.length) {
+      el.innerHTML = `
         <div class="empty-state">
           <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
-          <p>No transactions yet. Start by making a deposit.</p>
+          <p>No transactions yet.</p>
           <a href="deposit.html" class="btn btn-primary btn-sm" style="margin-top:12px;">
             <i class="fas fa-plus-circle"></i> Make a Deposit
           </a>
         </div>`;
       return;
     }
-
-    container.innerHTML = `
+    el.innerHTML = `
       <div class="table-responsive">
         <table>
           <thead>
-            <tr>
-              <th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th>
-            </tr>
+            <tr><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr>
           </thead>
           <tbody>
             ${recentTransactions.map(tx => `
@@ -206,8 +197,7 @@
                 <td>${tx.paymentMethod || 'CBE'}</td>
                 <td>${statusBadge(tx.status)}</td>
                 <td>${formatDate(tx.createdAt)}</td>
-              </tr>
-            `).join('')}
+              </tr>`).join('')}
           </tbody>
         </table>
       </div>`;
