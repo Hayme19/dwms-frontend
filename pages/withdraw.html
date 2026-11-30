@@ -306,8 +306,7 @@
     document.getElementById('b-daily-limit').textContent     = 'ETB ' + formatMoney(d.dailyWithdrawalLimit);
     document.getElementById('b-total-completed').textContent = 'ETB ' + formatMoney(d.totalCompletedWithdraw);
     document.getElementById('b-available').textContent       = 'ETB ' + formatMoney(d.availableNow);
-    document.getElementById('b-direct-allowance').textContent    = 'ETB ' + formatMoney(d.directAllowance || 0);
-    document.getElementById('b-invitation-allowance').textContent = 'ETB ' + formatMoney(d.invitationAllowance || 0);
+    // (direct/invitation allowance elements removed from HTML — no longer set here)
 
     // ── Cooldown section ────────────────────────────────────────────────────
     renderCooldown(d);
