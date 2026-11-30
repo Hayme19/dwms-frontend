@@ -242,9 +242,20 @@
     document.getElementById('c-available-allowance').textContent = 'ETB ' + formatMoney(s.availableNow || 0);
 
     // ── Invitation code ───────────────────────────────────────────────────────
-    if (s.invitationCode) {
-      document.getElementById('invite-code-display').textContent = s.invitationCode;
-      document.getElementById('invite-link-hidden').textContent  = s.inviteLink || '';
+    const invCode = s.invitationCode || '';
+    const invLink = s.inviteLink || '';
+    if (invCode) {
+      document.getElementById('invite-code-display').textContent = invCode;
+      document.getElementById('invite-link-hidden').textContent  = invLink;
+    } else {
+      // Fallback: call dedicated endpoint
+      const invRes = await api.get('/users/invitation-code');
+      if (invRes && invRes.ok) {
+        document.getElementById('invite-code-display').textContent = invRes.data.invitationCode;
+        document.getElementById('invite-link-hidden').textContent  = invRes.data.inviteLink;
+      } else {
+        document.getElementById('invite-code-display').textContent = 'Error loading code';
+      }
     }
 
     // ── Recent Transactions ───────────────────────────────────────────────────
@@ -353,13 +364,40 @@
   }
 
   function copyInviteCode() {
-    const code = document.getElementById('invite-code-display').textContent;
-    navigator.clipboard.writeText(code).then(() => showAlert('Invitation code copied!', 'success'));
+    const code = document.getElementById('invite-code-display').textContent.trim();
+    if (!code || code === 'Loading...' || code === 'Error loading code') {
+      showAlert('Invitation code not loaded yet. Please wait.', 'error'); return;
+    }
+    navigator.clipboard.writeText(code)
+      .then(() => showAlert('✅ Invitation code copied!', 'success'))
+      .catch(() => {
+        // fallback for browsers that block clipboard
+        const el = document.getElementById('invite-code-display');
+        const range = document.createRange();
+        range.selectNode(el);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        document.execCommand('copy');
+        showAlert('✅ Invitation code copied!', 'success');
+      });
   }
 
   function copyInviteLink() {
-    const link = document.getElementById('invite-link-hidden').textContent;
-    navigator.clipboard.writeText(link).then(() => showAlert('Invitation link copied!', 'success'));
+    const link = document.getElementById('invite-link-hidden').textContent.trim();
+    if (!link) {
+      showAlert('Invitation link not loaded yet. Please wait.', 'error'); return;
+    }
+    navigator.clipboard.writeText(link)
+      .then(() => showAlert('✅ Invitation link copied!', 'success'))
+      .catch(() => {
+        const el = document.createElement('textarea');
+        el.value = link;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        showAlert('✅ Invitation link copied!', 'success');
+      });
   }
 
   loadDashboard();
