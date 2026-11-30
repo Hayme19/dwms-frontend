@@ -273,8 +273,8 @@
     const section = document.getElementById('cooldown-section');
     if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
 
-    // ── OPEN state ───────────────────────────────────────────────────────────
-    if (s.canWithdraw !== false || !s.lockUntil) {
+    // ── OPEN state (canWithdraw=true means lock expired or never locked) ─────
+    if (s.canWithdraw !== false) {
       let html = `
         <div style="
           background:linear-gradient(135deg,#ecfdf5,#d1fae5);
