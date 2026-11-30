@@ -237,14 +237,6 @@
             <label><i class="fas fa-hand-holding-usd"></i> Available Right Now</label>
             <span class="val yellow" id="b-available">—</span>
           </div>
-          <div class="summary-item">
-            <label><i class="fas fa-coins"></i> Direct Deposit Allowance</label>
-            <span class="val white" id="b-direct-allowance">—</span>
-          </div>
-          <div class="summary-item">
-            <label><i class="fas fa-user-friends"></i> Invitation Allowance</label>
-            <span class="val white" id="b-invitation-allowance">—</span>
-          </div>
         </div>
 
         <!-- Rules -->
@@ -347,8 +339,14 @@
         <div class="alert alert-warning">
           <i class="fas fa-clock"></i>
           <strong> No available withdrawal amount.</strong><br>
-          Your limit of <strong>ETB ${formatMoney(d.dailyWithdrawalLimit)}</strong>
-          is fully reserved by existing pending/approved requests.
+          Your daily limit is <strong>ETB ${formatMoney(d.dailyWithdrawalLimit)}</strong>
+          but you have a pending or approved withdrawal request of
+          <strong>ETB ${formatMoney(d.reservedAmount)}</strong> waiting.
+          <br><br>
+          Wait for the admin to process your existing request, or check your
+          <a href="transaction-history.html" style="color:var(--primary);font-weight:600;">
+            Transaction History
+          </a> to see its status.
         </div>`;
       return;
     }
