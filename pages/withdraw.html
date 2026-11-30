@@ -335,17 +335,23 @@
 
     if (d.availableNow <= 0) {
       container.innerHTML = `
-        <div class="alert alert-warning">
-          <i class="fas fa-clock"></i>
-          <strong> No available withdrawal amount.</strong><br>
-          Your daily limit is <strong>ETB ${formatMoney(d.dailyWithdrawalLimit)}</strong>
-          but you have a pending or approved withdrawal request of
-          <strong>ETB ${formatMoney(d.reservedAmount)}</strong> waiting.
-          <br><br>
-          Wait for the admin to process your existing request, or check your
-          <a href="transaction-history.html" style="color:var(--primary);font-weight:600;">
-            Transaction History
-          </a> to see its status.
+        <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:var(--radius);padding:20px 24px;">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <i class="fas fa-exclamation-circle" style="color:#d97706;font-size:1.3rem;flex-shrink:0;margin-top:2px;"></i>
+            <div>
+              <strong style="color:#92400e;font-size:1rem;">No Available Withdrawal Amount</strong>
+              <p style="color:#78350f;font-size:.9rem;margin-top:8px;margin-bottom:8px;">
+                Your daily limit is <strong>ETB ${formatMoney(d.dailyWithdrawalLimit)}</strong>,
+                but you have pending or approved withdrawal request(s) totalling
+                <strong>ETB ${formatMoney(d.reservedAmount)}</strong> that are reserving your funds.
+              </p>
+              <p style="color:#78350f;font-size:.88rem;">
+                Wait for the admin to process your existing request, or check your
+                <a href="transaction-history.html" style="color:var(--primary);font-weight:600;">Transaction History</a>
+                to see the status.
+              </p>
+            </div>
+          </div>
         </div>`;
       return;
     }
