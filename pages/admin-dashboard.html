@@ -109,6 +109,33 @@
 
       </div>
 
+      <!-- System-Wide Allowance Metrics -->
+      <div style="margin-bottom:24px;">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--dark);"><i class="fas fa-coins" style="color:#ca8a04;"></i> System-Wide Allowance Metrics</h3>
+        <div class="fin-grid">
+          <div class="fin-card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac;">
+            <div class="fc-label"><i class="fas fa-coins"></i> Total Direct Deposit Allowance</div>
+            <div class="fc-value" id="a-direct-allowance" style="color:#16a34a;">—</div>
+            <div class="fc-formula">SUM of all 20% direct allowances generated</div>
+          </div>
+          <div class="fin-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #93c5fd;">
+            <div class="fc-label"><i class="fas fa-user-friends"></i> Total Invitation Allowance</div>
+            <div class="fc-value" id="a-invitation-allowance" style="color:#2563eb;">—</div>
+            <div class="fc-formula">SUM of all 10% invitation allowances generated</div>
+          </div>
+          <div class="fin-card" style="background:linear-gradient(135deg,#fefce8,#fef9c3);border:1px solid #fde047;">
+            <div class="fc-label"><i class="fas fa-layer-group"></i> Total Allowance Generated</div>
+            <div class="fc-value" id="a-total-allowance" style="color:#ca8a04;">—</div>
+            <div class="fc-formula">Direct + Invitation combined</div>
+          </div>
+          <div class="fin-card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fed7aa;">
+            <div class="fc-label"><i class="fas fa-check-circle"></i> Approved (not completed) Amount</div>
+            <div class="fc-value" id="a-approved-amount" style="color:#ea580c;">—</div>
+            <div class="fc-formula">SUM of Approved withdrawal amounts</div>
+          </div>
+        </div>
+      </div>
+
       <!-- Secondary count row -->
       <div class="dashboard-grid" style="margin-top:-8px;">
         <div class="stat-card">
@@ -186,6 +213,12 @@
     document.getElementById('a-card2').textContent = 'ETB ' + formatMoney(s.totalCompletedWithdraw);
     document.getElementById('a-card3').textContent = 'ETB ' + formatMoney(s.dailyWithdrawalLimit);
     document.getElementById('a-card4').textContent = 'ETB ' + formatMoney(s.reservedAmount);
+
+    // ── Allowance Metrics ────────────────────────────────────────────────────
+    document.getElementById('a-direct-allowance').textContent    = 'ETB ' + formatMoney(s.totalDirectAllowanceGenerated || 0);
+    document.getElementById('a-invitation-allowance').textContent = 'ETB ' + formatMoney(s.totalInvitationAllowanceGenerated || 0);
+    document.getElementById('a-total-allowance').textContent     = 'ETB ' + formatMoney(s.totalAllowanceGenerated || 0);
+    document.getElementById('a-approved-amount').textContent     = 'ETB ' + formatMoney(s.approvedNotCompletedAmount || 0);
 
     // ── Secondary Counts ──────────────────────────────────────────────────────
     document.getElementById('a-customers').textContent     = s.totalCustomers;

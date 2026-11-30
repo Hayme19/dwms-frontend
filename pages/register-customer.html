@@ -52,6 +52,11 @@
           <label class="form-label">Confirm Password</label>
           <input type="password" id="confirmPassword" class="form-control" placeholder="••••••••" required>
         </div>
+        <div class="form-group">
+          <label class="form-label">Invitation Code <span style="color:var(--gray);font-size:.85rem;">(Optional)</span></label>
+          <input type="text" id="invitationCode" class="form-control" placeholder="Enter invitation code if you have one">
+          <p class="form-text">Leave blank if you don't have an invitation code.</p>
+        </div>
         <button type="submit" class="btn btn-primary btn-block" id="register-btn">Create Account</button>
       </form>
 
@@ -71,6 +76,13 @@
 <script>
   redirectIfLoggedIn();
 
+  // Pre-fill invitation code from ?ref= query parameter
+  const urlParams = new URLSearchParams(window.location.search);
+  const refCode = urlParams.get('ref');
+  if (refCode) {
+    document.getElementById('invitationCode').value = refCode;
+  }
+
   document.getElementById('register-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('register-btn');
@@ -80,6 +92,7 @@
     const phoneNumber = document.getElementById('phoneNumber').value.trim();
     const password = document.getElementById('password').value;
     const confirmPassword = document.getElementById('confirmPassword').value;
+    const invitationCode = document.getElementById('invitationCode').value.trim();
 
     if (!fullName || !phoneNumber || !password) {
       showAlert('All fields are required.', 'error'); setLoading(btn, false); return;
@@ -91,7 +104,10 @@
       showAlert('Passwords do not match.', 'error'); setLoading(btn, false); return;
     }
 
-    const result = await api.post('/auth/register/customer', { fullName, phoneNumber, password });
+    const body = { fullName, phoneNumber, password };
+    if (invitationCode) body.invitationCode = invitationCode;
+
+    const result = await api.post('/auth/register/customer', body);
     setLoading(btn, false);
 
     if (!result) return;
