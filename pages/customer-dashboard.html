@@ -271,55 +271,93 @@
 
   function renderCooldown(s) {
     const section = document.getElementById('cooldown-section');
-    if (countdownInterval) clearInterval(countdownInterval);
+    if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
 
-    if (s.canWithdraw || !s.nextEligibleAt) {
-      if (s.lastRequestAt) {
-        section.innerHTML = `
-          <div style="background:var(--success-light);border:1px solid #6ee7b7;border-radius:var(--radius);
-            padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
-            <i class="fas fa-check-circle" style="color:var(--success);font-size:1.3rem;"></i>
-            <div>
-              <strong style="color:#065f46;">You can submit a withdrawal request now!</strong>
-              <p style="font-size:.85rem;color:#047857;margin-top:2px;">
-                Last request: ${formatDate(s.lastRequestAt)}
-              </p>
-            </div>
+    // ── OPEN state ───────────────────────────────────────────────────────────
+    if (s.canWithdraw !== false || !s.lockUntil) {
+      let html = `
+        <div style="
+          background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+          border:2px solid #6ee7b7;border-radius:var(--radius);
+          padding:20px 24px;margin-bottom:20px;
+          box-shadow:0 4px 16px rgba(16,185,129,.15);
+        ">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <span style="font-size:1.5rem;">🔓</span>
+            <strong style="color:#065f46;font-size:1rem;">Withdrawal Status — OPEN</strong>
+            <span style="
+              background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;
+              border-radius:12px;padding:3px 12px;font-size:.82rem;font-weight:700;margin-left:4px;
+            ">🔓 OPEN</span>
           </div>`;
-      } else {
-        section.innerHTML = '';
+
+      if (s.lastRequestAt) {
+        html += `<p style="font-size:.88rem;color:#047857;margin-bottom:4px;">
+          <strong>Last withdrawal request:</strong> ${formatDate(s.lastRequestAt)}
+        </p>`;
       }
+      if (s.lockUntil) {
+        html += `<p style="font-size:.88rem;color:#047857;margin-bottom:4px;">
+          <strong>Last lock expired:</strong> ${formatDate(s.lockUntil)}
+        </p>`;
+      }
+      if (!s.lastRequestAt && !s.lockUntil) {
+        html += `<p style="font-size:.88rem;color:#047857;margin-bottom:4px;">No withdrawal requests yet.</p>`;
+      }
+
+      html += `
+          <p style="font-size:.88rem;color:#047857;margin-top:8px;margin-bottom:14px;">
+            You can submit a withdrawal request now.
+          </p>
+          <a href="withdraw.html" style="
+            display:inline-flex;align-items:center;gap:6px;
+            background:#16a34a;color:#fff;border-radius:var(--radius-sm);
+            padding:9px 18px;font-size:.88rem;font-weight:700;text-decoration:none;
+            box-shadow:0 2px 8px rgba(22,163,74,.3);
+          ">
+            <i class="fas fa-minus-circle"></i> Go to Withdraw
+          </a>
+        </div>`;
+      section.innerHTML = html;
       return;
     }
 
-    // Countdown running — use lockUntil when available, fall back to nextEligibleAt
+    // ── LOCKED state ─────────────────────────────────────────────────────────
     const nextAt = new Date(s.lockUntil || s.nextEligibleAt);
 
-    function updateCountdown() {
-      const now   = new Date();
+    function tick() {
+      const now    = new Date();
       const msLeft = nextAt - now;
+
       if (msLeft <= 0) {
-        clearInterval(countdownInterval);
-        section.innerHTML = `
-          <div style="background:var(--success-light);border:1px solid #6ee7b7;border-radius:var(--radius);
-            padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:10px;">
-            <i class="fas fa-check-circle" style="color:var(--success);font-size:1.3rem;"></i>
-            <strong style="color:#065f46;">You can now submit a withdrawal request!</strong>
-          </div>`;
+        clearInterval(countdownInterval); countdownInterval = null;
+        // Replace with OPEN state without reloading the page
+        const openData = Object.assign({}, s, { canWithdraw: true });
+        renderCooldown(openData);
         return;
       }
-      const h = Math.floor(msLeft / (1000*60*60));
-      const m = Math.floor((msLeft % (1000*60*60)) / (1000*60));
+
+      const h   = Math.floor(msLeft / (1000*60*60));
+      const m   = Math.floor((msLeft % (1000*60*60)) / (1000*60));
       const sec = Math.floor((msLeft % (1000*60)) / 1000);
+
       section.innerHTML = `
-        <div class="cooldown-banner">
-          <div class="cd-icon">⏳</div>
-          <div style="flex:1;">
-            <h4><i class="fas fa-clock"></i> Withdrawal Cooldown Active</h4>
-            <p>You have already submitted a withdrawal request. Wait 24 hours before submitting another.</p>
-            <p style="margin-top:4px;"><strong>Next eligible:</strong> ${formatDate(nextAt)}</p>
+        <div style="
+          background:linear-gradient(135deg,#fff7ed,#fef3c7);
+          border:2px solid #fcd34d;border-radius:var(--radius);
+          padding:20px 24px;margin-bottom:20px;
+          box-shadow:0 4px 16px rgba(245,158,11,.2);
+        ">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <span style="font-size:1.5rem;">🔒</span>
+            <strong style="color:#92400e;font-size:1rem;">Withdrawal Status — LOCKED</strong>
+            <span style="
+              background:#fef3c7;color:#92400e;border:1px solid #fcd34d;
+              border-radius:12px;padding:3px 12px;font-size:.82rem;font-weight:700;margin-left:4px;
+            ">🔒 LOCKED</span>
           </div>
-          <div style="display:flex;gap:8px;">
+
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
             <div class="countdown-box">
               <div class="cd-num">${String(h).padStart(2,'0')}</div>
               <div class="cd-label">Hours</div>
@@ -333,11 +371,22 @@
               <div class="cd-label">Secs</div>
             </div>
           </div>
+
+          <p style="font-size:.88rem;color:#78350f;margin-bottom:4px;">
+            <strong>Last withdrawal request:</strong> ${formatDate(s.lockedAt || s.lastRequestAt)}
+          </p>
+          <p style="font-size:.88rem;color:#78350f;margin-bottom:10px;">
+            <strong>Next withdrawal available:</strong> ${formatDate(s.lockUntil || s.nextEligibleAt)}
+          </p>
+          <p style="font-size:.85rem;color:#92400e;background:rgba(253,230,138,.5);
+            border-radius:var(--radius-sm);padding:10px 14px;">
+            Your 24-hour withdrawal window is active. You cannot submit a new withdrawal request until the timer expires.
+          </p>
         </div>`;
     }
 
-    updateCountdown();
-    countdownInterval = setInterval(updateCountdown, 1000);
+    tick();
+    countdownInterval = setInterval(tick, 1000);
   }
 
   async function copyInviteCode() {
