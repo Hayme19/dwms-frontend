@@ -68,6 +68,7 @@
         <a href="deposit.html"            class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
         <a href="withdraw.html"           class="nav-link"><i class="fas fa-minus-circle"></i> Withdraw</a>
         <a href="transaction-history.html" class="nav-link"><i class="fas fa-history"></i> History</a>
+        <a href="profile.html"             class="nav-link"><i class="fas fa-user"></i> Profile</a>
         <span class="user-badge" id="user-name-badge">...</span>
         <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
           <i class="fas fa-sign-out-alt"></i> Logout
@@ -136,10 +137,10 @@
         <p style="font-size:.88rem;color:#166534;margin-bottom:12px;">Share your invitation code or link to earn 10% allowance when your referred customers' deposits are approved.</p>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <div style="background:#fff;border:1px solid #86efac;border-radius:8px;padding:10px 16px;font-family:monospace;font-size:.95rem;color:#15803d;flex:1;min-width:200px;" id="invite-code-display">Loading...</div>
-          <button onclick="copyInviteCode()" class="btn btn-sm" style="background:#16a34a;color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-weight:600;">
+          <button onclick="copyInviteCode()" id="btn-copy-code" class="btn btn-sm" style="background:#16a34a;color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-weight:600;">
             <i class="fas fa-copy"></i> Copy Code
           </button>
-          <button onclick="copyInviteLink()" class="btn btn-sm" style="background:#2563eb;color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-weight:600;">
+          <button onclick="copyInviteLink()" id="btn-copy-link" class="btn btn-sm" style="background:#2563eb;color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-weight:600;">
             <i class="fas fa-share-alt"></i> Copy Link
           </button>
         </div>
@@ -339,49 +340,53 @@
     countdownInterval = setInterval(updateCountdown, 1000);
   }
 
-  function copyInviteCode() {
-    const code = _invCode.trim();
-    if (!code || code === 'Loading...' || code === 'Error loading code') {
-      showAlert('Invitation code not loaded yet. Please wait a moment.', 'error'); return;
+  async function copyInviteCode() {
+    const btn = document.getElementById('btn-copy-code');
+    if (!_invCode) {
+      const r = await api.get('/users/invitation-code');
+      if (r && r.ok) { _invCode = r.data.invitationCode; _invLink = r.data.inviteLink; }
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code)
-        .then(() => showAlert('✅ Invitation code copied!', 'success'))
-        .catch(() => fallbackCopy(code, '✅ Invitation code copied!'));
-    } else {
-      fallbackCopy(code, '✅ Invitation code copied!');
-    }
+    if (!_invCode) { showAlert('Could not load invitation code. Try refreshing.', 'error'); return; }
+    doCopy(_invCode, btn, '✅ Code copied!', 'Copy Code');
   }
 
-  function copyInviteLink() {
-    const link = _invLink.trim();
-    if (!link) {
-      showAlert('Invitation link not loaded yet. Please wait a moment.', 'error'); return;
+  async function copyInviteLink() {
+    const btn = document.getElementById('btn-copy-link');
+    if (!_invLink) {
+      const r = await api.get('/users/invitation-code');
+      if (r && r.ok) { _invCode = r.data.invitationCode; _invLink = r.data.inviteLink; }
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(link)
-        .then(() => showAlert('✅ Invitation link copied!', 'success'))
-        .catch(() => fallbackCopy(link, '✅ Invitation link copied!'));
-    } else {
-      fallbackCopy(link, '✅ Invitation link copied!');
-    }
+    if (!_invLink) { showAlert('Could not load invitation link. Try refreshing.', 'error'); return; }
+    doCopy(_invLink, btn, '✅ Link copied!', 'Copy Link');
   }
 
-  function fallbackCopy(text, successMsg) {
-    const el = document.createElement('textarea');
-    el.value = text;
-    el.style.position = 'fixed';
-    el.style.opacity  = '0';
-    document.body.appendChild(el);
-    el.focus();
-    el.select();
-    try {
-      document.execCommand('copy');
-      showAlert(successMsg, 'success');
-    } catch (e) {
-      showAlert('Copy failed. Please copy manually.', 'error');
-    }
-    document.body.removeChild(el);
+  function doCopy(text, btn, successMsg, originalLabel) {
+    const write = (t) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(t);
+      }
+      return new Promise((res, rej) => {
+        const el = document.createElement('textarea');
+        el.value = t; el.style.position = 'fixed'; el.style.opacity = '0';
+        document.body.appendChild(el); el.focus(); el.select();
+        document.execCommand('copy') ? res() : rej();
+        document.body.removeChild(el);
+      });
+    };
+    if (btn) { btn.textContent = '✅ Copied!'; btn.disabled = true; }
+    write(text)
+      .then(() => showAlert(successMsg, 'success'))
+      .catch(() => showAlert('Copy failed — please copy manually.', 'error'))
+      .finally(() => {
+        setTimeout(() => {
+          if (btn) {
+            btn.innerHTML = successMsg.includes('Code')
+              ? '<i class="fas fa-copy"></i> Copy Code'
+              : '<i class="fas fa-share-alt"></i> Copy Link';
+            btn.disabled = false;
+          }
+        }, 2000);
+      });
   }
 
   loadDashboard();

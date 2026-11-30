@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — DWMS</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background: linear-gradient(160deg,#e0f2fe 0%,#f0f9ff 40%,#f8fafc 100%); }
+    .profile-avatar {
+      width:88px; height:88px; border-radius:50%;
+      background:var(--grad-customer);
+      display:flex; align-items:center; justify-content:center;
+      font-size:2.2rem; font-weight:800; color:#fff;
+      margin:0 auto 16px; box-shadow:0 6px 20px rgba(2,100,207,.35);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="main-header">
+    <div class="header-container">
+      <a href="customer-dashboard.html" class="logo"><div class="logo-icon">DW</div> DWMS</a>
+      <nav class="nav-menu">
+        <a href="customer-dashboard.html"  class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="deposit.html"             class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
+        <a href="withdraw.html"            class="nav-link"><i class="fas fa-minus-circle"></i> Withdraw</a>
+        <a href="transaction-history.html" class="nav-link"><i class="fas fa-history"></i> History</a>
+        <a href="profile.html"             class="nav-link active"><i class="fas fa-user"></i> Profile</a>
+        <span class="user-badge" id="user-name-badge">...</span>
+        <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div id="alert-container"></div>
+
+      <div style="max-width:600px; margin:0 auto;">
+
+        <!-- Profile Card -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-body" style="text-align:center;padding:36px 24px;">
+            <div class="profile-avatar" id="profile-avatar">...</div>
+            <h2 id="profile-name" style="font-size:1.5rem;font-weight:800;margin-bottom:4px;">—</h2>
+            <p id="profile-phone" style="color:var(--gray);font-size:.95rem;margin-bottom:8px;">—</p>
+            <span style="background:var(--primary-light);color:var(--primary);
+              padding:4px 16px;border-radius:20px;font-size:.82rem;font-weight:600;">
+              Customer Account
+            </span>
+          </div>
+        </div>
+
+        <!-- Account Info -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-id-card" style="color:var(--primary);"></i> Account Information</span>
+          </div>
+          <div class="card-body">
+            <table style="width:100%;font-size:.95rem;">
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:12px 8px;color:var(--gray);font-weight:600;width:40%;">Full Name</td>
+                <td style="padding:12px 8px;font-weight:700;" id="info-name">—</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:12px 8px;color:var(--gray);font-weight:600;">Phone Number</td>
+                <td style="padding:12px 8px;font-weight:700;" id="info-phone">—</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:12px 8px;color:var(--gray);font-weight:600;">Account Role</td>
+                <td style="padding:12px 8px;">
+                  <span style="background:var(--primary-light);color:var(--primary);
+                    padding:3px 12px;border-radius:12px;font-size:.82rem;font-weight:600;">
+                    Customer
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:12px 8px;color:var(--gray);font-weight:600;">Member Since</td>
+                <td style="padding:12px 8px;font-weight:700;" id="info-since">—</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Invitation Code Card -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-link" style="color:var(--success);"></i> Your Invitation Code</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:.88rem;color:var(--gray);margin-bottom:14px;">
+              Share your invitation code or link to earn <strong>10% allowance</strong>
+              when your referred customers' deposits are approved.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="text" id="p-invite-code" class="form-control" readonly
+                style="font-family:monospace;font-size:.9rem;color:var(--dark);flex:1;min-width:180px;"
+                value="Loading...">
+              <button onclick="pCopyCode()" id="p-btn-code"
+                class="btn btn-success btn-sm" style="white-space:nowrap;">
+                <i class="fas fa-copy"></i> Copy Code
+              </button>
+              <button onclick="pCopyLink()" id="p-btn-link"
+                class="btn btn-primary btn-sm" style="white-space:nowrap;">
+                <i class="fas fa-share-alt"></i> Copy Link
+              </button>
+            </div>
+            <p style="font-size:.8rem;color:var(--gray);margin-top:10px;" id="p-invite-link-text"></p>
+          </div>
+        </div>
+
+        <!-- Change Password Card -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-lock" style="color:var(--warning);"></i> Change Password</span>
+          </div>
+          <div class="card-body">
+            <form id="change-pw-form" novalidate>
+              <div class="form-group">
+                <label class="form-label">Current Password</label>
+                <div class="pw-wrap">
+                  <input type="password" id="cur-pw" class="form-control"
+                    placeholder="Enter current password" required>
+                  <button type="button" class="btn-toggle-pw"
+                    data-toggle-password="cur-pw">👁️</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <div class="pw-wrap">
+                  <input type="password" id="new-pw" class="form-control"
+                    placeholder="At least 6 characters" required>
+                  <button type="button" class="btn-toggle-pw"
+                    data-toggle-password="new-pw">👁️</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm New Password</label>
+                <input type="password" id="conf-pw" class="form-control"
+                  placeholder="Repeat new password" required>
+              </div>
+              <button type="submit" class="btn btn-warning btn-block" id="pw-btn">
+                <i class="fas fa-key"></i> Update Password
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-container">
+      <p>🏦 &copy; 2026 <strong>DWMS</strong> — Deposit & Withdrawal Management System</p>
+    </div>
+  </footer>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script>
+  requireCustomer();
+
+  let _pCode = '', _pLink = '';
+
+  async function loadProfile() {
+    const user = api.getUser();
+    if (!user) return;
+
+    // Avatar initials
+    const initials = user.fullName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('profile-avatar').textContent   = initials;
+    document.getElementById('profile-name').textContent     = user.fullName;
+    document.getElementById('profile-phone').textContent    = user.phoneNumber;
+    document.getElementById('user-name-badge').textContent  = user.fullName;
+    document.getElementById('info-name').textContent        = user.fullName;
+    document.getElementById('info-phone').textContent       = user.phoneNumber;
+
+    // Load invitation code
+    const r = await api.get('/users/invitation-code');
+    if (r && r.ok) {
+      _pCode = r.data.invitationCode || '';
+      _pLink = r.data.inviteLink     || '';
+      document.getElementById('p-invite-code').value = _pCode;
+      document.getElementById('p-invite-link-text').textContent = _pLink;
+    }
+
+    // Member since from full user record
+    const dash = await api.get('/users/dashboard');
+    if (dash && dash.ok) {
+      // no createdAt in summary — use localStorage user
+    }
+  }
+
+  function pCopyCode() {
+    if (!_pCode) { showAlert('Code not loaded yet.', 'error'); return; }
+    doCopy(_pCode, document.getElementById('p-btn-code'), '✅ Code copied!');
+  }
+
+  function pCopyLink() {
+    if (!_pLink) { showAlert('Link not loaded yet.', 'error'); return; }
+    doCopy(_pLink, document.getElementById('p-btn-link'), '✅ Link copied!');
+  }
+
+  function doCopy(text, btn, msg) {
+    const write = navigator.clipboard?.writeText
+      ? navigator.clipboard.writeText(text)
+      : new Promise((res, rej) => {
+          const el = Object.assign(document.createElement('textarea'),
+            { value: text, style: 'position:fixed;opacity:0' });
+          document.body.appendChild(el); el.select();
+          document.execCommand('copy') ? res() : rej();
+          document.body.removeChild(el);
+        });
+    if (btn) { btn.textContent = '✅ Copied!'; btn.disabled = true; }
+    write
+      .then(() => showAlert(msg, 'success'))
+      .catch(() => showAlert('Copy failed — please select and copy manually.', 'error'))
+      .finally(() => setTimeout(() => {
+        if (btn) { btn.innerHTML = msg.includes('Code')
+          ? '<i class="fas fa-copy"></i> Copy Code'
+          : '<i class="fas fa-share-alt"></i> Copy Link';
+          btn.disabled = false; }
+      }, 2000));
+  }
+
+  // Change password form
+  document.getElementById('change-pw-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const curPw  = document.getElementById('cur-pw').value;
+    const newPw  = document.getElementById('new-pw').value;
+    const confPw = document.getElementById('conf-pw').value;
+    const btn    = document.getElementById('pw-btn');
+
+    if (!curPw || !newPw || !confPw) {
+      showAlert('All fields are required.', 'error'); return;
+    }
+    if (newPw.length < 6) {
+      showAlert('New password must be at least 6 characters.', 'error'); return;
+    }
+    if (newPw !== confPw) {
+      showAlert('New passwords do not match.', 'error'); return;
+    }
+
+    setLoading(btn, true);
+    const res = await api.post('/auth/change-password', { currentPassword: curPw, newPassword: newPw });
+    setLoading(btn, false);
+
+    if (res && res.ok) {
+      showAlert('✅ Password updated successfully!', 'success');
+      document.getElementById('change-pw-form').reset();
+    } else {
+      showAlert(res?.data?.message || 'Failed to update password.', 'error');
+    }
+  });
+
+  loadProfile();
+</script>
+</body>
+</html>
