@@ -188,6 +188,10 @@
 
   let countdownInterval = null;
 
+  // Global variables for invitation data
+  let _invCode = '';
+  let _invLink = '';
+
   async function loadDashboard() {
     const user = api.getUser();
     if (user) {
@@ -214,17 +218,17 @@
     // (allowance breakdown cards removed — shown in Row 1 only)
 
     // ── Invitation code ───────────────────────────────────────────────────────
-    const invCode = s.invitationCode || '';
-    const invLink = s.inviteLink || '';
-    if (invCode) {
-      document.getElementById('invite-code-display').textContent = invCode;
-      document.getElementById('invite-link-hidden').textContent  = invLink;
+    if (s.invitationCode) {
+      _invCode = s.invitationCode;
+      _invLink = s.inviteLink || '';
+      document.getElementById('invite-code-display').textContent = _invCode;
     } else {
       // Fallback: call dedicated endpoint
       const invRes = await api.get('/users/invitation-code');
       if (invRes && invRes.ok) {
-        document.getElementById('invite-code-display').textContent = invRes.data.invitationCode;
-        document.getElementById('invite-link-hidden').textContent  = invRes.data.inviteLink;
+        _invCode = invRes.data.invitationCode || '';
+        _invLink = invRes.data.inviteLink     || '';
+        document.getElementById('invite-code-display').textContent = _invCode;
       } else {
         document.getElementById('invite-code-display').textContent = 'Error loading code';
       }
@@ -336,40 +340,48 @@
   }
 
   function copyInviteCode() {
-    const code = document.getElementById('invite-code-display').textContent.trim();
+    const code = _invCode.trim();
     if (!code || code === 'Loading...' || code === 'Error loading code') {
-      showAlert('Invitation code not loaded yet. Please wait.', 'error'); return;
+      showAlert('Invitation code not loaded yet. Please wait a moment.', 'error'); return;
     }
-    navigator.clipboard.writeText(code)
-      .then(() => showAlert('✅ Invitation code copied!', 'success'))
-      .catch(() => {
-        // fallback for browsers that block clipboard
-        const el = document.getElementById('invite-code-display');
-        const range = document.createRange();
-        range.selectNode(el);
-        window.getSelection().removeAllRanges();
-        window.getSelection().addRange(range);
-        document.execCommand('copy');
-        showAlert('✅ Invitation code copied!', 'success');
-      });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code)
+        .then(() => showAlert('✅ Invitation code copied!', 'success'))
+        .catch(() => fallbackCopy(code, '✅ Invitation code copied!'));
+    } else {
+      fallbackCopy(code, '✅ Invitation code copied!');
+    }
   }
 
   function copyInviteLink() {
-    const link = document.getElementById('invite-link-hidden').textContent.trim();
+    const link = _invLink.trim();
     if (!link) {
-      showAlert('Invitation link not loaded yet. Please wait.', 'error'); return;
+      showAlert('Invitation link not loaded yet. Please wait a moment.', 'error'); return;
     }
-    navigator.clipboard.writeText(link)
-      .then(() => showAlert('✅ Invitation link copied!', 'success'))
-      .catch(() => {
-        const el = document.createElement('textarea');
-        el.value = link;
-        document.body.appendChild(el);
-        el.select();
-        document.execCommand('copy');
-        document.body.removeChild(el);
-        showAlert('✅ Invitation link copied!', 'success');
-      });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link)
+        .then(() => showAlert('✅ Invitation link copied!', 'success'))
+        .catch(() => fallbackCopy(link, '✅ Invitation link copied!'));
+    } else {
+      fallbackCopy(link, '✅ Invitation link copied!');
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.style.position = 'fixed';
+    el.style.opacity  = '0';
+    document.body.appendChild(el);
+    el.focus();
+    el.select();
+    try {
+      document.execCommand('copy');
+      showAlert(successMsg, 'success');
+    } catch (e) {
+      showAlert('Copy failed. Please copy manually.', 'error');
+    }
+    document.body.removeChild(el);
   }
 
   loadDashboard();
