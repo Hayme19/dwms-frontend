@@ -3,7 +3,7 @@
    ============================================= */
 
 const API_BASE = 'https://dwms-backend-k3tp.onrender.com/api';
-// Change the above URL after deploying to Render
+// Frontend deployed at: https://dwms-money.vercel.app
 
 const api = {
   // Get stored token
