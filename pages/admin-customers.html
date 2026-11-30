@@ -129,9 +129,11 @@
               <th>ID</th>
               <th>Name & Phone</th>
               <th>Total Approved<br>Deposit</th>
-              <th>Total Withdraw<br><small style="font-weight:400;text-transform:none;">(Approved+Completed)</small></th>
-              <th>Remaining<br>Deposit</th>
+              <th>Total Withdraw</th>
+              <th>Daily Limit (20%)</th>
               <th>Available<br>Withdrawal</th>
+              <th>Invited By</th>
+              <th>Invited Count</th>
               <th>Pending</th>
               <th>Member Since</th>
               <th>Actions</th>
@@ -152,10 +154,24 @@
                   ETB ${formatMoney(c.totalWithdrawals)}
                 </td>
                 <td style="color:var(--primary);font-weight:600;">
-                  ETB ${formatMoney(c.remainingDeposit)}
+                  ETB ${formatMoney(c.dailyWithdrawalLimit)}
                 </td>
                 <td style="color:var(--warning);font-weight:600;">
-                  ETB ${formatMoney(c.availableWithdrawal)}
+                  ETB ${formatMoney(c.availableWithdrawal || c.availableNow || 0)}
+                </td>
+                <td style="font-size:.82rem;">
+                  ${c.referredByName
+                    ? `<span style="background:#eff6ff;color:#1d4ed8;padding:3px 8px;border-radius:6px;font-size:.78rem;">
+                        <i class="fas fa-user-friends"></i> ${c.referredByName}
+                       </span>`
+                    : `<span style="color:var(--gray);font-size:.78rem;">—</span>`}
+                </td>
+                <td style="text-align:center;">
+                  ${c.invitedCount > 0
+                    ? `<span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:12px;font-weight:700;font-size:.85rem;">
+                        ${c.invitedCount}
+                       </span>`
+                    : `<span style="color:var(--gray);">0</span>`}
                 </td>
                 <td>
                   ${(c.pendingDeposits||0) + (c.pendingWithdrawals||0) > 0
@@ -165,7 +181,7 @@
                 <td style="font-size:.85rem;">${formatDate(c.createdAt).split(',')[0]}</td>
                 <td>
                   <button class="btn btn-sm btn-outline"
-                    onclick="viewTransactions('${c._id}','${c.fullName.replace(/'/g,"\\'")}',${c.totalApprovedDeposits},${c.totalWithdrawals},${c.remainingDeposit},${c.availableWithdrawal})">
+                    onclick="viewTransactions('${c._id}','${c.fullName.replace(/'/g,"\\'")}',${c.totalApprovedDeposits||0},${c.totalWithdrawals||0},${c.dailyWithdrawalLimit||0},${c.availableWithdrawal||c.availableNow||0})">
                     <i class="fas fa-history"></i> View History
                   </button>
                 </td>
@@ -176,10 +192,9 @@
       </div>`;
   }
 
-  async function viewTransactions(customerId, customerName, totalDep, totalWit, remaining, available) {
+  async function viewTransactions(customerId, customerName, totalDep, totalWit, dailyLimit, available) {
     document.getElementById('tx-modal-title').textContent = `${customerName} — Transactions`;
 
-    // Show financial summary in modal
     document.getElementById('tx-modal-summary').innerHTML = `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:4px;">
         <div style="background:#f0fdf4;border-radius:8px;padding:12px;border-left:3px solid var(--success);">
@@ -191,11 +206,11 @@
           <div style="font-size:1.1rem;font-weight:700;color:var(--info);">ETB ${formatMoney(totalWit)}</div>
         </div>
         <div style="background:#eff6ff;border-radius:8px;padding:12px;border-left:3px solid var(--primary);">
-          <div style="font-size:.75rem;color:var(--gray);margin-bottom:4px;">Remaining Deposit</div>
-          <div style="font-size:1.1rem;font-weight:700;color:var(--primary);">ETB ${formatMoney(remaining)}</div>
+          <div style="font-size:.75rem;color:var(--gray);margin-bottom:4px;">Daily Limit (20%)</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--primary);">ETB ${formatMoney(dailyLimit)}</div>
         </div>
         <div style="background:#fffbeb;border-radius:8px;padding:12px;border-left:3px solid var(--warning);">
-          <div style="font-size:.75rem;color:var(--gray);margin-bottom:4px;">Available Withdrawal</div>
+          <div style="font-size:.75rem;color:var(--gray);margin-bottom:4px;">Available Now</div>
           <div style="font-size:1.1rem;font-weight:700;color:var(--warning);">ETB ${formatMoney(available)}</div>
         </div>
       </div>`;
