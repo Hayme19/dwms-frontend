@@ -8,13 +8,46 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body { background: linear-gradient(160deg,#e0f2fe 0%,#f0f9ff 40%,#f8fafc 100%); }
-    .profile-avatar {
-      width:88px; height:88px; border-radius:50%;
-      background:var(--grad-customer);
-      display:flex; align-items:center; justify-content:center;
-      font-size:2.2rem; font-weight:800; color:#fff;
-      margin:0 auto 16px; box-shadow:0 6px 20px rgba(2,100,207,.35);
+
+    .profile-hero {
+      background: var(--grad-customer);
+      border-radius: var(--radius-xl);
+      padding: 36px 32px 28px;
+      color: #fff;
+      margin-bottom: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(2,100,207,.35);
     }
+    .profile-hero::before {
+      content:''; position:absolute; right:-40px; top:-40px;
+      width:200px; height:200px; border-radius:50%;
+      background:rgba(255,255,255,.08);
+    }
+    .profile-avatar {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: rgba(255,255,255,.25);
+      border: 3px solid rgba(255,255,255,.6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; font-weight: 800; color: #fff;
+      margin: 0 auto 16px;
+    }
+    .profile-hero h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+    .profile-hero p  { opacity: .82; font-size: .9rem; }
+
+    .info-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+    .info-label { font-size: .78rem; color: var(--gray); margin-bottom: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+    .info-value { font-size: 1rem; font-weight: 700; color: var(--dark); }
   </style>
 </head>
 <body>
@@ -27,8 +60,6 @@
         <a href="deposit.html"             class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
         <a href="withdraw.html"            class="nav-link"><i class="fas fa-minus-circle"></i> Withdraw</a>
         <a href="transaction-history.html" class="nav-link"><i class="fas fa-history"></i> History</a>
-        <a href="profile.html"             class="nav-link active"><i class="fas fa-user"></i> Profile</a>
-        <span class="user-badge" id="user-name-badge">...</span>
         <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
           <i class="fas fa-sign-out-alt"></i> Logout
         </button>
@@ -39,116 +70,128 @@
   <main class="main-content">
     <div class="container">
       <div id="alert-container"></div>
+      <div style="max-width:580px; margin:0 auto;">
 
-      <div style="max-width:600px; margin:0 auto;">
-
-        <!-- Profile Card -->
-        <div class="card" style="margin-bottom:20px;">
-          <div class="card-body" style="text-align:center;padding:36px 24px;">
-            <div class="profile-avatar" id="profile-avatar">...</div>
-            <h2 id="profile-name" style="font-size:1.5rem;font-weight:800;margin-bottom:4px;">—</h2>
-            <p id="profile-phone" style="color:var(--gray);font-size:.95rem;margin-bottom:8px;">—</p>
-            <span style="background:var(--primary-light);color:var(--primary);
-              padding:4px 16px;border-radius:20px;font-size:.82rem;font-weight:600;">
-              Customer Account
-            </span>
-          </div>
+        <!-- Hero Card -->
+        <div class="profile-hero">
+          <div class="profile-avatar" id="p-avatar">...</div>
+          <h2 id="p-name">—</h2>
+          <p><i class="fas fa-user-check"></i> Customer Account &nbsp;•&nbsp; <span id="p-role">—</span></p>
         </div>
 
-        <!-- Account Info -->
+        <!-- Account Information -->
         <div class="card" style="margin-bottom:20px;">
           <div class="card-header">
-            <span class="card-title"><i class="fas fa-id-card" style="color:var(--primary);"></i> Account Information</span>
+            <span class="card-title"><i class="fas fa-id-card" style="color:var(--primary);margin-right:8px;"></i> Account Information</span>
           </div>
-          <div class="card-body">
-            <table style="width:100%;font-size:.95rem;">
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:12px 8px;color:var(--gray);font-weight:600;width:40%;">Full Name</td>
-                <td style="padding:12px 8px;font-weight:700;" id="info-name">—</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:12px 8px;color:var(--gray);font-weight:600;">Phone Number</td>
-                <td style="padding:12px 8px;font-weight:700;" id="info-phone">—</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:12px 8px;color:var(--gray);font-weight:600;">Account Role</td>
-                <td style="padding:12px 8px;">
-                  <span style="background:var(--primary-light);color:var(--primary);
-                    padding:3px 12px;border-radius:12px;font-size:.82rem;font-weight:600;">
-                    Customer
+          <div class="card-body" style="padding:0;">
+
+            <div class="info-row">
+              <div class="info-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fas fa-user"></i></div>
+              <div>
+                <div class="info-label">Full Name</div>
+                <div class="info-value" id="i-name">—</div>
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div class="info-icon" style="background:#d1fae5;color:#065f46;"><i class="fas fa-phone"></i></div>
+              <div>
+                <div class="info-label">Phone Number</div>
+                <div class="info-value" id="i-phone">—</div>
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div class="info-icon" style="background:#fef3c7;color:#92400e;"><i class="fas fa-calendar-alt"></i></div>
+              <div>
+                <div class="info-label">Member Since</div>
+                <div class="info-value" id="i-since">—</div>
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div class="info-icon" style="background:#ede9fe;color:#4f46e5;"><i class="fas fa-fingerprint"></i></div>
+              <div>
+                <div class="info-label">Account ID</div>
+                <div class="info-value" id="i-id" style="font-family:monospace;font-size:.88rem;">—</div>
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div class="info-icon" style="background:#fce7f3;color:#9d174d;"><i class="fas fa-shield-alt"></i></div>
+              <div>
+                <div class="info-label">Account Status</div>
+                <div class="info-value">
+                  <span style="background:#d1fae5;color:#065f46;padding:3px 12px;border-radius:12px;font-size:.82rem;font-weight:700;">
+                    ✅ Active
                   </span>
-                </td>
-              </tr>
-              <tr>
-                <td style="padding:12px 8px;color:var(--gray);font-weight:600;">Member Since</td>
-                <td style="padding:12px 8px;font-weight:700;" id="info-since">—</td>
-              </tr>
-            </table>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
 
-        <!-- Invitation Code Card -->
+        <!-- Invitation Code -->
         <div class="card" style="margin-bottom:20px;">
           <div class="card-header">
-            <span class="card-title"><i class="fas fa-link" style="color:var(--success);"></i> Your Invitation Code</span>
+            <span class="card-title"><i class="fas fa-link" style="color:var(--success);margin-right:8px;"></i> Invitation Code</span>
           </div>
           <div class="card-body">
             <p style="font-size:.88rem;color:var(--gray);margin-bottom:14px;">
-              Share your invitation code or link to earn <strong>10% allowance</strong>
-              when your referred customers' deposits are approved.
+              Share your invitation code to earn <strong>10% allowance</strong> when referred customers' deposits are approved.
             </p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <input type="text" id="p-invite-code" class="form-control" readonly
-                style="font-family:monospace;font-size:.9rem;color:var(--dark);flex:1;min-width:180px;"
-                value="Loading...">
-              <button onclick="pCopyCode()" id="p-btn-code"
-                class="btn btn-success btn-sm" style="white-space:nowrap;">
+                style="font-family:monospace;font-size:.9rem;flex:1;min-width:180px;">
+              <button onclick="pCopyCode()" id="p-btn-code" class="btn btn-success btn-sm">
                 <i class="fas fa-copy"></i> Copy Code
               </button>
-              <button onclick="pCopyLink()" id="p-btn-link"
-                class="btn btn-primary btn-sm" style="white-space:nowrap;">
+              <button onclick="pCopyLink()" id="p-btn-link" class="btn btn-primary btn-sm">
                 <i class="fas fa-share-alt"></i> Copy Link
               </button>
             </div>
-            <p style="font-size:.8rem;color:var(--gray);margin-top:10px;" id="p-invite-link-text"></p>
           </div>
         </div>
 
-        <!-- Change Password Card -->
+        <!-- Change Password -->
         <div class="card">
           <div class="card-header">
-            <span class="card-title"><i class="fas fa-lock" style="color:var(--warning);"></i> Change Password</span>
+            <span class="card-title"><i class="fas fa-lock" style="color:var(--warning);margin-right:8px;"></i> Change Password</span>
           </div>
           <div class="card-body">
-            <form id="change-pw-form" novalidate>
+            <form id="pw-form" novalidate>
               <div class="form-group">
                 <label class="form-label">Current Password</label>
                 <div class="pw-wrap">
-                  <input type="password" id="cur-pw" class="form-control"
-                    placeholder="Enter current password" required>
-                  <button type="button" class="btn-toggle-pw"
-                    data-toggle-password="cur-pw">👁️</button>
+                  <input type="password" id="cur-pw" class="form-control" placeholder="Current password" required>
+                  <button type="button" class="btn-toggle-pw" data-toggle-password="cur-pw">👁️</button>
                 </div>
               </div>
               <div class="form-group">
                 <label class="form-label">New Password</label>
                 <div class="pw-wrap">
-                  <input type="password" id="new-pw" class="form-control"
-                    placeholder="At least 6 characters" required>
-                  <button type="button" class="btn-toggle-pw"
-                    data-toggle-password="new-pw">👁️</button>
+                  <input type="password" id="new-pw" class="form-control" placeholder="At least 6 characters" required>
+                  <button type="button" class="btn-toggle-pw" data-toggle-password="new-pw">👁️</button>
                 </div>
               </div>
               <div class="form-group">
                 <label class="form-label">Confirm New Password</label>
-                <input type="password" id="conf-pw" class="form-control"
-                  placeholder="Repeat new password" required>
+                <input type="password" id="conf-pw" class="form-control" placeholder="Repeat new password" required>
               </div>
               <button type="submit" class="btn btn-warning btn-block" id="pw-btn">
                 <i class="fas fa-key"></i> Update Password
               </button>
             </form>
           </div>
+        </div>
+
+        <!-- Back button -->
+        <div style="text-align:center;margin-top:16px;">
+          <a href="customer-dashboard.html" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+          </a>
         </div>
 
       </div>
@@ -170,83 +213,85 @@
   let _pCode = '', _pLink = '';
 
   async function loadProfile() {
+    // Load from localStorage (fast) + API (accurate)
     const user = api.getUser();
     if (!user) return;
 
-    // Avatar initials
+    // Set initials avatar
     const initials = user.fullName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
-    document.getElementById('profile-avatar').textContent   = initials;
-    document.getElementById('profile-name').textContent     = user.fullName;
-    document.getElementById('profile-phone').textContent    = user.phoneNumber;
-    document.getElementById('user-name-badge').textContent  = user.fullName;
-    document.getElementById('info-name').textContent        = user.fullName;
-    document.getElementById('info-phone').textContent       = user.phoneNumber;
+    document.getElementById('p-avatar').textContent = initials;
+    document.getElementById('p-name').textContent   = user.fullName;
+    document.getElementById('p-role').textContent   = 'Customer';
 
-    // Load invitation code
+    // Info rows from localStorage
+    document.getElementById('i-name').textContent  = user.fullName;
+    document.getElementById('i-phone').textContent = user.phoneNumber;
+    document.getElementById('i-id').textContent    = user.id || '—';
+
+    // Load invitation code + member since from API
     const r = await api.get('/users/invitation-code');
     if (r && r.ok) {
       _pCode = r.data.invitationCode || '';
       _pLink = r.data.inviteLink     || '';
       document.getElementById('p-invite-code').value = _pCode;
-      document.getElementById('p-invite-link-text').textContent = _pLink;
     }
 
-    // Member since from full user record
-    const dash = await api.get('/users/dashboard');
-    if (dash && dash.ok) {
-      // no createdAt in summary — use localStorage user
+    // Get member since from /auth/me
+    const me = await api.get('/auth/me');
+    if (me && me.ok && me.data.user) {
+      const u = me.data.user;
+      document.getElementById('i-since').textContent =
+        u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-ET', {
+          year:'numeric', month:'long', day:'numeric'
+        }) : '—';
+      document.getElementById('i-id').textContent = u._id || u.id || '—';
     }
+  }
+
+  function doCopy(text, btn, msg) {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => { showAlert(msg, 'success'); flashBtn(btn); })
+        .catch(() => fallback(text, btn, msg));
+    } else {
+      fallback(text, btn, msg);
+    }
+  }
+  function fallback(text, btn, msg) {
+    const el = Object.assign(document.createElement('textarea'),
+      { value: text, style: 'position:fixed;opacity:0' });
+    document.body.appendChild(el); el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    showAlert(msg, 'success'); flashBtn(btn);
+  }
+  function flashBtn(btn) {
+    if (!btn) return;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✅ Copied!'; btn.disabled = true;
+    setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 2000);
   }
 
   function pCopyCode() {
     if (!_pCode) { showAlert('Code not loaded yet.', 'error'); return; }
-    doCopy(_pCode, document.getElementById('p-btn-code'), '✅ Code copied!');
+    doCopy(_pCode, document.getElementById('p-btn-code'), '✅ Invitation code copied!');
   }
-
   function pCopyLink() {
     if (!_pLink) { showAlert('Link not loaded yet.', 'error'); return; }
-    doCopy(_pLink, document.getElementById('p-btn-link'), '✅ Link copied!');
+    doCopy(_pLink, document.getElementById('p-btn-link'), '✅ Invitation link copied!');
   }
 
-  function doCopy(text, btn, msg) {
-    const write = navigator.clipboard?.writeText
-      ? navigator.clipboard.writeText(text)
-      : new Promise((res, rej) => {
-          const el = Object.assign(document.createElement('textarea'),
-            { value: text, style: 'position:fixed;opacity:0' });
-          document.body.appendChild(el); el.select();
-          document.execCommand('copy') ? res() : rej();
-          document.body.removeChild(el);
-        });
-    if (btn) { btn.textContent = '✅ Copied!'; btn.disabled = true; }
-    write
-      .then(() => showAlert(msg, 'success'))
-      .catch(() => showAlert('Copy failed — please select and copy manually.', 'error'))
-      .finally(() => setTimeout(() => {
-        if (btn) { btn.innerHTML = msg.includes('Code')
-          ? '<i class="fas fa-copy"></i> Copy Code'
-          : '<i class="fas fa-share-alt"></i> Copy Link';
-          btn.disabled = false; }
-      }, 2000));
-  }
-
-  // Change password form
-  document.getElementById('change-pw-form').addEventListener('submit', async (e) => {
+  // Change password
+  document.getElementById('pw-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const btn = document.getElementById('pw-btn');
     const curPw  = document.getElementById('cur-pw').value;
     const newPw  = document.getElementById('new-pw').value;
     const confPw = document.getElementById('conf-pw').value;
-    const btn    = document.getElementById('pw-btn');
 
-    if (!curPw || !newPw || !confPw) {
-      showAlert('All fields are required.', 'error'); return;
-    }
-    if (newPw.length < 6) {
-      showAlert('New password must be at least 6 characters.', 'error'); return;
-    }
-    if (newPw !== confPw) {
-      showAlert('New passwords do not match.', 'error'); return;
-    }
+    if (!curPw || !newPw || !confPw) { showAlert('All fields are required.', 'error'); return; }
+    if (newPw.length < 6) { showAlert('New password must be at least 6 characters.', 'error'); return; }
+    if (newPw !== confPw) { showAlert('Passwords do not match.', 'error'); return; }
 
     setLoading(btn, true);
     const res = await api.post('/auth/change-password', { currentPassword: curPw, newPassword: newPw });
@@ -254,7 +299,7 @@
 
     if (res && res.ok) {
       showAlert('✅ Password updated successfully!', 'success');
-      document.getElementById('change-pw-form').reset();
+      document.getElementById('pw-form').reset();
     } else {
       showAlert(res?.data?.message || 'Failed to update password.', 'error');
     }
