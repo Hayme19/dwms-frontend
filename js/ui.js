@@ -70,6 +70,17 @@ function renderNav() {
   const badge = document.getElementById('user-name-badge');
   if (badge) badge.textContent = user.fullName;
 
+  // Set profile nav avatar initials + name
+  const navAvatar = document.getElementById('nav-avatar');
+  const navName   = document.getElementById('nav-profile-name');
+  if (navAvatar) {
+    const initials = user.fullName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    navAvatar.textContent = initials;
+  }
+  if (navName) {
+    navName.textContent = user.fullName.split(' ')[0]; // first name only
+  }
+
   // Active nav link
   const links = document.querySelectorAll('.nav-link');
   links.forEach(link => {
