@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -68,8 +68,7 @@
         <a href="deposit.html"            class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
         <a href="withdraw.html"           class="nav-link"><i class="fas fa-minus-circle"></i> Withdraw</a>
         <a href="transaction-history.html" class="nav-link"><i class="fas fa-history"></i> History</a>
-        <a href="profile.html"             class="nav-link"><i class="fas fa-user"></i> Profile</a>
-        <span class="user-badge" id="user-name-badge">...</span>
+        <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> Profile</a>
         <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
           <i class="fas fa-sign-out-alt"></i> Logout
         </button>
@@ -196,8 +195,7 @@
   async function loadDashboard() {
     const user = api.getUser();
     if (user) {
-      document.getElementById('user-name-badge').textContent = user.fullName;
-      document.getElementById('welcome-name').textContent    = user.fullName.split(' ')[0];
+      document.getElementById('welcome-name').textContent = user.fullName.split(' ')[0];
     }
 
     const res = await api.get('/users/dashboard');
@@ -442,3 +440,4 @@
 </script>
 </body>
 </html>
+
