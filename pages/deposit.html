@@ -17,18 +17,11 @@
         <a href="deposit.html" class="nav-link active"><i class="fas fa-plus-circle"></i> Deposit</a>
         <a href="withdraw.html" class="nav-link"><i class="fas fa-minus-circle"></i> Withdraw</a>
         <a href="transaction-history.html" class="nav-link"><i class="fas fa-history"></i> History</a>
-        
         <a href="profile.html" class="nav-link" id="nav-profile-link" style="display:flex;align-items:center;gap:7px;">
-          <div id="nav-avatar" style="
-            width:30px;height:30px;border-radius:50%;
-            background:var(--grad-customer);color:#fff;
-            display:flex;align-items:center;justify-content:center;
-            font-size:.72rem;font-weight:800;flex-shrink:0;
-            box-shadow:0 2px 8px rgba(2,100,207,.35);
-          ">👤</div>
+          <div id="nav-avatar" style="width:30px;height:30px;border-radius:50%;background:var(--grad-customer);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;">👤</div>
           <span id="nav-profile-name" style="font-size:.88rem;font-weight:600;">Profile</span>
         </a>
-        <button class="nav-link logout logout-btn" style="border:none; background:none; cursor:pointer;">
+        <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
           <i class="fas fa-sign-out-alt"></i> Logout
         </button>
       </nav>
@@ -39,15 +32,15 @@
     <div class="container">
       <div id="alert-container"></div>
 
-      <div class="card" style="max-width:650px; margin:0 auto;">
+      <div class="card" style="max-width:650px;margin:0 auto;">
         <div class="card-header">
           <span class="card-title"><i class="fas fa-plus-circle"></i> Deposit Funds</span>
         </div>
         <div class="card-body">
 
-          <!-- STEP 1: Amount & Method -->
+          <!-- STEP 1: Amount -->
           <div id="step1">
-            <p style="color:var(--gray); margin-bottom:20px; font-size:.95rem;">
+            <p style="color:var(--gray);margin-bottom:20px;font-size:.95rem;">
               <i class="fas fa-info-circle" style="color:var(--primary)"></i>
               Minimum deposit amount is <strong>ETB 500</strong>.
             </p>
@@ -55,18 +48,16 @@
             <form id="deposit-step1-form" novalidate>
               <div class="form-group">
                 <label class="form-label">Amount (ETB)</label>
-                <input type="number" id="amount" class="form-control" step="0.01" min="500"
-                  placeholder="Minimum ETB 500" required>
+                <input type="number" id="amount" class="form-control"
+                  step="0.01" min="500" placeholder="Minimum ETB 500" required>
                 <p class="form-text">Enter the amount you want to deposit.</p>
               </div>
 
+              <!-- CBE is the only payment method -->
               <div class="form-group">
                 <label class="form-label">Payment Method</label>
-                <select id="paymentMethod" class="form-select" required>
-                  <option value="">Select payment method</option>
-                  <option value="Telebirr">📱 Telebirr</option>
-                  <option value="CBE">🏦 Commercial Bank of Ethiopia (CBE)</option>
-                </select>
+                <input type="text" class="form-control" value="🏦 Commercial Bank of Ethiopia (CBE)"
+                  readonly style="background:#e9ecef;cursor:not-allowed;color:var(--gray);">
               </div>
 
               <button type="submit" class="btn btn-primary btn-block" id="next-btn">
@@ -75,52 +66,37 @@
             </form>
           </div>
 
-          <!-- STEP 2: Admin Payment Info + Receipt Upload -->
+          <!-- STEP 2: CBE Payment Info + Receipt Upload -->
           <div id="step2" style="display:none;">
 
-            <!-- Payment Info Box -->
-            <div id="payment-info-box" style="
-              background: linear-gradient(135deg, #1e40af, #2563eb);
-              color: white;
-              border-radius: 12px;
-              padding: 24px;
-              margin-bottom: 24px;
+            <!-- CBE Payment Info Box -->
+            <div style="
+              background: linear-gradient(135deg,#1e40af,#2563eb);
+              color:#fff; border-radius:12px; padding:24px; margin-bottom:24px;
+              box-shadow:0 8px 24px rgba(30,64,175,.35);
             ">
-              <h3 style="margin-bottom:6px; font-size:1.1rem;">
+              <h3 style="margin-bottom:6px;font-size:1.1rem;">
                 <i class="fas fa-paper-plane"></i> Send Payment To:
               </h3>
-              <p style="font-size:.85rem; opacity:.85; margin-bottom:16px;">
-                Transfer <strong id="display-amount">ETB 0</strong> to the account below, then upload your receipt.
+              <p style="font-size:.85rem;opacity:.85;margin-bottom:16px;">
+                Transfer <strong id="display-amount">ETB 0</strong> to the account below,
+                then upload your receipt.
               </p>
 
-              <div id="telebirr-info" style="display:none;">
-                <div style="background:rgba(255,255,255,.15); border-radius:8px; padding:16px; margin-bottom:12px;">
-                  <p style="font-size:.8rem; opacity:.8; margin-bottom:4px;">Payment Method</p>
-                  <p style="font-size:1.1rem; font-weight:700;">📱 Telebirr</p>
-                </div>
-                <div style="background:rgba(255,255,255,.15); border-radius:8px; padding:16px; margin-bottom:12px;">
-                  <p style="font-size:.8rem; opacity:.8; margin-bottom:4px;">Account Number</p>
-                  <p style="font-size:1.3rem; font-weight:700; letter-spacing:2px;">0969153976</p>
-                </div>
-                <div style="background:rgba(255,255,255,.15); border-radius:8px; padding:16px;">
-                  <p style="font-size:.8rem; opacity:.8; margin-bottom:4px;">Account Holder Name</p>
-                  <p style="font-size:1.1rem; font-weight:700;">Nataniyem Andarge</p>
-                </div>
+              <!-- Bank -->
+              <div style="background:rgba(255,255,255,.15);border-radius:8px;padding:16px;margin-bottom:12px;">
+                <p style="font-size:.8rem;opacity:.8;margin-bottom:4px;">Payment Method</p>
+                <p style="font-size:1.1rem;font-weight:700;">🏦 Commercial Bank of Ethiopia (CBE)</p>
               </div>
-
-              <div id="cbe-info" style="display:none;">
-                <div style="background:rgba(255,255,255,.15); border-radius:8px; padding:16px; margin-bottom:12px;">
-                  <p style="font-size:.8rem; opacity:.8; margin-bottom:4px;">Payment Method</p>
-                  <p style="font-size:1.1rem; font-weight:700;">🏦 Commercial Bank of Ethiopia (CBE)</p>
-                </div>
-                <div style="background:rgba(255,255,255,.15); border-radius:8px; padding:16px; margin-bottom:12px;">
-                  <p style="font-size:.8rem; opacity:.8; margin-bottom:4px;">Account Number</p>
-                  <p style="font-size:1.3rem; font-weight:700; letter-spacing:2px;">1000755326627</p>
-                </div>
-                <div style="background:rgba(255,255,255,.15); border-radius:8px; padding:16px;">
-                  <p style="font-size:.8rem; opacity:.8; margin-bottom:4px;">Account Holder Name</p>
-                  <p style="font-size:1.1rem; font-weight:700;">Nataniyem Andarge</p>
-                </div>
+              <!-- Account Number -->
+              <div style="background:rgba(255,255,255,.15);border-radius:8px;padding:16px;margin-bottom:12px;">
+                <p style="font-size:.8rem;opacity:.8;margin-bottom:4px;">Account Number</p>
+                <p style="font-size:1.4rem;font-weight:800;letter-spacing:3px;">1000755326627</p>
+              </div>
+              <!-- Account Holder -->
+              <div style="background:rgba(255,255,255,.15);border-radius:8px;padding:16px;">
+                <p style="font-size:.8rem;opacity:.8;margin-bottom:4px;">Account Holder Name</p>
+                <p style="font-size:1.1rem;font-weight:700;">Nataniyem Andarge</p>
               </div>
             </div>
 
@@ -139,12 +115,12 @@
                 </label>
                 <input type="file" id="receiptImage" class="file-input"
                   accept=".jpg,.jpeg,.png,.pdf" required>
-                <p class="form-text">Upload a screenshot of your payment receipt. (JPG, PNG, PDF — max 5MB)</p>
+                <p class="form-text">Upload a screenshot of your payment receipt (JPG, PNG, PDF — max 5MB).</p>
                 <img id="receipt-preview" src="" alt="Receipt preview"
-                  style="max-width:100%; max-height:220px; border-radius:8px; margin-top:10px; display:none; border:2px solid var(--border);">
+                  style="max-width:100%;max-height:220px;border-radius:8px;margin-top:10px;display:none;border:2px solid var(--border);">
               </div>
 
-              <div style="display:flex; gap:12px;">
+              <div style="display:flex;gap:12px;">
                 <button type="button" class="btn btn-outline" onclick="goBack()" style="flex:1;">
                   <i class="fas fa-arrow-left"></i> Back
                 </button>
@@ -171,47 +147,29 @@
   requireCustomer();
 
   let selectedAmount = 0;
-  let selectedMethod = '';
 
-  // Receipt image preview
+  // Receipt preview
   document.getElementById('receiptImage').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file && file.type.startsWith('image/')) {
       const reader = new FileReader();
       reader.onload = ev => {
-        const preview = document.getElementById('receipt-preview');
-        preview.src = ev.target.result;
-        preview.style.display = 'block';
+        const p = document.getElementById('receipt-preview');
+        p.src = ev.target.result; p.style.display = 'block';
       };
       reader.readAsDataURL(file);
     }
   });
 
-  // STEP 1 — Validate and show payment info
+  // Step 1 — validate amount
   document.getElementById('deposit-step1-form').addEventListener('submit', function(e) {
     e.preventDefault();
-
     const amount = parseFloat(document.getElementById('amount').value);
-    const method = document.getElementById('paymentMethod').value;
-
     if (!amount || amount < 500) {
       showAlert('Minimum deposit amount is ETB 500.', 'error'); return;
     }
-    if (!method) {
-      showAlert('Please select a payment method.', 'error'); return;
-    }
-
     selectedAmount = amount;
-    selectedMethod = method;
-
-    // Show amount in payment box
     document.getElementById('display-amount').textContent = 'ETB ' + formatMoney(amount);
-
-    // Show correct payment info
-    document.getElementById('telebirr-info').style.display = method === 'Telebirr' ? 'block' : 'none';
-    document.getElementById('cbe-info').style.display = method === 'CBE' ? 'block' : 'none';
-
-    // Switch steps
     document.getElementById('step1').style.display = 'none';
     document.getElementById('step2').style.display = 'block';
   });
@@ -221,19 +179,17 @@
     document.getElementById('step1').style.display = 'block';
   }
 
-  // STEP 2 — Submit deposit with receipt
+  // Step 2 — submit
   document.getElementById('deposit-step2-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('submit-btn');
     setLoading(btn, true);
 
     const receiptImage = document.getElementById('receiptImage').files[0];
-
     if (!receiptImage) {
       showAlert('Please upload your transaction receipt.', 'error');
       setLoading(btn, false); return;
     }
-
     if (receiptImage.size > 5 * 1024 * 1024) {
       showAlert('File size must not exceed 5MB.', 'error');
       setLoading(btn, false); return;
@@ -241,16 +197,15 @@
 
     const formData = new FormData();
     formData.append('amount', selectedAmount);
-    formData.append('paymentMethod', selectedMethod);
+    formData.append('paymentMethod', 'CBE');   // always CBE
     formData.append('receiptImage', receiptImage);
 
     const result = await api.post('/deposits', formData);
     setLoading(btn, false);
-
     if (!result) return;
 
     if (result.ok) {
-      showAlert('✅ Deposit request submitted successfully! Awaiting admin approval.', 'success');
+      showAlert('✅ Deposit request submitted! Awaiting admin approval.', 'success');
       document.getElementById('deposit-step2-form').reset();
       document.getElementById('receipt-preview').style.display = 'none';
       setTimeout(() => window.location.href = 'transaction-history.html', 2500);
@@ -261,7 +216,3 @@
 </script>
 </body>
 </html>
-
-
-
-
