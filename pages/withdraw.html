@@ -9,9 +9,9 @@
   <style>
     body { background: linear-gradient(160deg,#e0f2fe 0%,#f0f9ff 40%,#f8fafc 100%); }
 
-    /* ── Summary Banner ── */
+    /* Summary banner */
     .summary-banner {
-      background: linear-gradient(135deg,#0369a1 0%,#0284c7 50%,#06b6d4 100%);
+      background: linear-gradient(135deg,#0369a1,#0284c7,#06b6d4);
       color:#fff; border-radius:var(--radius-xl); padding:28px 28px 20px;
       margin-bottom:24px;
       box-shadow:0 12px 32px rgba(3,105,161,.4);
@@ -19,48 +19,30 @@
     }
     .summary-banner::before {
       content:''; position:absolute; right:-50px; top:-50px;
-      width:220px; height:220px; border-radius:50%;
+      width:200px; height:200px; border-radius:50%;
       background:rgba(255,255,255,.07);
     }
-    .summary-banner::after {
-      content:''; position:absolute; left:-30px; bottom:-40px;
-      width:160px; height:160px; border-radius:50%;
-      background:rgba(255,255,255,.05);
-    }
-    .summary-banner h3 {
-      font-size:1.05rem; font-weight:700; margin-bottom:16px;
-      display:flex; align-items:center; gap:8px; position:relative; z-index:1;
-    }
+    .summary-banner h3 { font-size:1.05rem; font-weight:700; margin-bottom:16px; position:relative; z-index:1; }
     .summary-grid {
       display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
       gap:12px; position:relative; z-index:1;
     }
     .summary-item {
       background:rgba(255,255,255,.14); border-radius:var(--radius);
-      padding:14px 16px; backdrop-filter:blur(4px);
-      border:1px solid rgba(255,255,255,.18);
-      transition:background .2s;
+      padding:14px 16px; border:1px solid rgba(255,255,255,.18);
     }
-    .summary-item:hover { background:rgba(255,255,255,.2); }
-    .summary-item label {
-      display:block; font-size:.72rem; opacity:.82;
-      margin-bottom:6px; font-weight:600; letter-spacing:.3px; text-transform:uppercase;
-    }
+    .summary-item label { display:block; font-size:.72rem; opacity:.82; margin-bottom:6px; font-weight:600; text-transform:uppercase; }
     .summary-item .val        { font-size:1.3rem; font-weight:800; }
     .summary-item .val.yellow { color:#fde68a; font-size:1.45rem; }
-    .summary-item .val.white  { color:#fff; }
 
-    /* ── Rules box ── */
-    .rules-box {
+    /* Policy box */
+    .policy-box {
       margin-top:16px; padding:14px 18px; position:relative; z-index:1;
       background:rgba(255,255,255,.12); border-radius:var(--radius);
       border:1px solid rgba(255,255,255,.2);
-      display:flex; gap:24px; flex-wrap:wrap;
+      display:flex; gap:20px; flex-wrap:wrap;
     }
-    .rule-item {
-      display:flex; align-items:flex-start; gap:8px;
-      font-size:.82rem; opacity:.92; flex:1; min-width:200px;
-    }
+    .rule-item { display:flex; align-items:flex-start; gap:8px; font-size:.82rem; opacity:.92; flex:1; min-width:200px; }
     .rule-num {
       background:rgba(255,255,255,.25); color:#fff;
       width:22px; height:22px; border-radius:50%;
@@ -68,20 +50,17 @@
       font-size:.7rem; font-weight:800; flex-shrink:0; margin-top:1px;
     }
 
-    /* ── Cooldown Banner ── */
-    .cooldown-banner {
+    /* Lock banner */
+    .lock-banner {
       background:linear-gradient(135deg,#fffbeb,#fef3c7);
       border:2px solid #fcd34d; border-radius:var(--radius-lg);
       padding:22px 24px; margin-bottom:20px;
       box-shadow:0 4px 20px rgba(245,158,11,.2);
     }
-    .cooldown-top {
-      display:flex; align-items:center; gap:14px; margin-bottom:16px; flex-wrap:wrap;
-    }
-    .cooldown-top .cd-emoji { font-size:2.4rem; }
-    .cooldown-top h4 { color:#92400e; font-size:1rem; margin-bottom:3px; }
-    .cooldown-top p  { font-size:.85rem; color:#78350f; }
-    .cd-time-row { display:flex; gap:10px; flex-wrap:wrap; }
+    .lock-top { display:flex; align-items:flex-start; gap:14px; margin-bottom:16px; flex-wrap:wrap; }
+    .lock-top h4 { color:#92400e; font-size:1rem; margin-bottom:3px; }
+    .lock-top p  { font-size:.85rem; color:#78350f; }
+    .cd-row { display:flex; gap:10px; flex-wrap:wrap; }
     .cd-box {
       background:#fff; border-radius:var(--radius-sm);
       padding:10px 16px; text-align:center;
@@ -90,17 +69,13 @@
     }
     .cd-box .cd-num   { font-size:1.7rem; font-weight:800; color:#d97706; line-height:1.1; }
     .cd-box .cd-label { font-size:.68rem; color:#92400e; text-transform:uppercase; font-weight:600; margin-top:2px; }
-    .cd-next {
-      margin-top:12px; font-size:.85rem; color:#78350f;
-      background:rgba(253,230,138,.5); padding:8px 14px;
-      border-radius:var(--radius-sm); display:inline-block;
-    }
+    .cd-next { margin-top:12px; font-size:.85rem; color:#78350f; background:rgba(253,230,138,.5); padding:8px 14px; border-radius:var(--radius-sm); display:inline-block; }
 
-    /* ── Can-Withdraw banner ── */
-    .can-withdraw-banner {
+    /* Open banner */
+    .open-banner {
       background:linear-gradient(135deg,#ecfdf5,#d1fae5);
       border:2px solid #6ee7b7; border-radius:var(--radius);
-      padding:14px 18px; margin-bottom:20px;
+      padding:14px 20px; margin-bottom:20px;
       display:flex; align-items:center; gap:12px;
       box-shadow:0 4px 16px rgba(16,185,129,.15);
     }
@@ -116,15 +91,8 @@
         <a href="deposit.html"             class="nav-link"><i class="fas fa-plus-circle"></i> Deposit</a>
         <a href="withdraw.html"            class="nav-link active"><i class="fas fa-minus-circle"></i> Withdraw</a>
         <a href="transaction-history.html" class="nav-link"><i class="fas fa-history"></i> History</a>
-        
         <a href="profile.html" class="nav-link" id="nav-profile-link" style="display:flex;align-items:center;gap:7px;">
-          <div id="nav-avatar" style="
-            width:30px;height:30px;border-radius:50%;
-            background:var(--grad-customer);color:#fff;
-            display:flex;align-items:center;justify-content:center;
-            font-size:.72rem;font-weight:800;flex-shrink:0;
-            box-shadow:0 2px 8px rgba(2,100,207,.35);
-          ">👤</div>
+          <div id="nav-avatar" style="width:30px;height:30px;border-radius:50%;background:var(--grad-customer);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;">👤</div>
           <span id="nav-profile-name" style="font-size:.88rem;font-weight:600;">Profile</span>
         </a>
         <button class="nav-link logout logout-btn" style="border:none;background:none;cursor:pointer;">
@@ -138,149 +106,65 @@
     <div class="container">
       <div id="alert-container"></div>
 
-      <!-- ── Withdrawal Policy Advice Box ────────────────────────────── -->
-      <div style="
-        background: linear-gradient(135deg,#1e3a5f 0%,#1e40af 60%,#1d4ed8 100%);
-        border-radius: var(--radius-lg);
-        padding: 20px 24px;
-        margin-bottom: 22px;
-        color: #fff;
-        box-shadow: 0 8px 24px rgba(30,64,175,.35);
-        position: relative;
-        overflow: hidden;
-      ">
-        <!-- decorative circle -->
-        <div style="
-          position:absolute;right:-30px;top:-30px;width:130px;height:130px;
-          border-radius:50%;background:rgba(255,255,255,.07);
-        "></div>
-
+      <!-- Policy advice -->
+      <div style="background:linear-gradient(135deg,#1e3a5f,#1e40af,#1d4ed8);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:22px;color:#fff;box-shadow:0 8px 24px rgba(30,64,175,.35);position:relative;overflow:hidden;">
+        <div style="position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.07);"></div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;position:relative;z-index:1;">
-          <div style="
-            background:rgba(255,255,255,.18);border-radius:8px;
-            width:36px;height:36px;display:flex;align-items:center;justify-content:center;
-            font-size:1.1rem;flex-shrink:0;
-          ">📋</div>
-          <span style="font-size:1rem;font-weight:700;letter-spacing:.2px;">
-            Withdrawal Policy — How It Works
-          </span>
+          <div style="background:rgba(255,255,255,.18);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">📋</div>
+          <span style="font-size:1rem;font-weight:700;">Withdrawal Policy</span>
         </div>
-
         <div style="display:flex;flex-direction:column;gap:10px;position:relative;z-index:1;">
-
-          <div style="display:flex;align-items:flex-start;gap:12px;
-            background:rgba(255,255,255,.1);border-radius:8px;padding:12px 14px;">
-            <div style="
-              background:#fde68a;color:#92400e;
-              width:24px;height:24px;border-radius:50%;
-              display:flex;align-items:center;justify-content:center;
-              font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px;
-            ">1</div>
-            <div>
-              <span style="font-weight:700;font-size:.9rem;">20% Withdrawal Limit</span><br>
-              <span style="font-size:.83rem;opacity:.88;">
-                The 20% limit is always calculated from your
-                <strong style="color:#fde68a;">Total Approved Deposit</strong> only —
-                it never decreases when you make a withdrawal.
-              </span>
-            </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.1);border-radius:8px;padding:12px 14px;">
+            <div style="background:#fde68a;color:#92400e;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">1</div>
+            <div><span style="font-weight:700;font-size:.9rem;">20% of Total Approved Deposit</span><br>
+            <span style="font-size:.83rem;opacity:.88;">Your daily withdrawal limit = Total Approved Deposit × 20%</span></div>
           </div>
-
-          <div style="display:flex;align-items:flex-start;gap:12px;
-            background:rgba(255,255,255,.1);border-radius:8px;padding:12px 14px;">
-            <div style="
-              background:#fde68a;color:#92400e;
-              width:24px;height:24px;border-radius:50%;
-              display:flex;align-items:center;justify-content:center;
-              font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px;
-            ">2</div>
-            <div>
-              <span style="font-weight:700;font-size:.9rem;">24-Hour Window Starts at Request</span><br>
-              <span style="font-size:.83rem;opacity:.88;">
-                The 24-hour waiting period begins when you
-                <strong style="color:#6ee7b7;">submit a withdrawal request</strong> —
-                not when it is completed by the administrator.
-              </span>
-            </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.1);border-radius:8px;padding:12px 14px;">
+            <div style="background:#fde68a;color:#92400e;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">2</div>
+            <div><span style="font-weight:700;font-size:.9rem;">24-Hour Timer Starts on Submission</span><br>
+            <span style="font-size:.83rem;opacity:.88;">Timer runs in the server — does NOT stop when you logout or change devices.</span></div>
           </div>
-
-          <div style="display:flex;align-items:flex-start;gap:12px;
-            background:rgba(255,255,255,.1);border-radius:8px;padding:12px 14px;">
-            <div style="
-              background:#fde68a;color:#92400e;
-              width:24px;height:24px;border-radius:50%;
-              display:flex;align-items:center;justify-content:center;
-              font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px;
-            ">3</div>
-            <div>
-              <span style="font-weight:700;font-size:.9rem;">One Request Per 24 Hours</span><br>
-              <span style="font-size:.83rem;opacity:.88;">
-                Within the 24-hour window you cannot submit another withdrawal.
-                Once the window expires, you can withdraw
-                <strong style="color:#fde68a;">20% again</strong>.
-              </span>
-            </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.1);border-radius:8px;padding:12px 14px;">
+            <div style="background:#fde68a;color:#92400e;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">3</div>
+            <div><span style="font-weight:700;font-size:.9rem;">Automatic Reset Every 24 Hours</span><br>
+            <span style="font-size:.83rem;opacity:.88;">After exactly 24 hours, withdrawal opens automatically — no admin action needed.</span></div>
           </div>
-
         </div>
       </div>
-      <!-- ── End Advice Box ──────────────────────────────────────────── -->
 
-      <!-- ── Summary Banner ───────────────────────────────────────────── -->
+      <!-- Summary Banner -->
       <div class="summary-banner">
         <h3><i class="fas fa-wallet"></i> Your Withdrawal Summary</h3>
-
         <div class="summary-grid">
           <div class="summary-item">
             <label><i class="fas fa-piggy-bank"></i> Total Approved Deposit</label>
-            <span class="val white" id="b-total-approved">—</span>
+            <span class="val" id="b-total-approved">—</span>
           </div>
           <div class="summary-item">
-            <label><i class="fas fa-percentage"></i> Daily Withdrawal Limit (20%)</label>
+            <label><i class="fas fa-percentage"></i> Daily Limit (20%)</label>
             <span class="val yellow" id="b-daily-limit">—</span>
           </div>
           <div class="summary-item">
-            <label><i class="fas fa-check-circle"></i> Total Completed Withdraw</label>
-            <span class="val white" id="b-total-completed">—</span>
+            <label><i class="fas fa-check-circle"></i> Total Withdrawn</label>
+            <span class="val" id="b-total-completed">—</span>
           </div>
           <div class="summary-item">
-            <label><i class="fas fa-hand-holding-usd"></i> Available Right Now</label>
+            <label><i class="fas fa-hand-holding-usd"></i> Available Now</label>
             <span class="val yellow" id="b-available">—</span>
-          </div>
-        </div>
-
-        <!-- Rules -->
-        <div class="rules-box">
-          <div class="rule-item">
-            <span class="rule-num">1</span>
-            <span>20% is calculated from <strong>Total Approved Deposit</strong> only.</span>
-          </div>
-          <div class="rule-item">
-            <span class="rule-num">2</span>
-            <span>The 24-hour window starts when you <strong>Submit a Request</strong>.</span>
-          </div>
-          <div class="rule-item">
-            <span class="rule-num">3</span>
-            <span>After 24 hours, you can withdraw <strong>20% again</strong>.</span>
           </div>
         </div>
       </div>
 
-      <!-- ── Cooldown / Status section ────────────────────────────────── -->
-      <div id="cooldown-section"></div>
+      <!-- Status / Countdown / Form -->
+      <div id="status-section"></div>
 
-      <!-- ── Withdrawal Form Card ──────────────────────────────────────── -->
-      <div class="card" style="max-width:650px;margin:0 auto;" id="form-card">
+      <!-- Form Card -->
+      <div class="card" style="max-width:650px;margin:0 auto;display:none;" id="form-card">
         <div class="card-header">
-          <span class="card-title">
-            <i class="fas fa-minus-circle" style="color:var(--danger);margin-right:6px;"></i>
-            Withdrawal Request
-          </span>
+          <span class="card-title"><i class="fas fa-minus-circle" style="color:var(--danger);"></i> Withdrawal Request</span>
         </div>
-        <div class="card-body">
-          <div id="form-container">
-            <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
-          </div>
+        <div class="card-body" id="form-container">
+          <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
         </div>
       </div>
 
@@ -302,200 +186,33 @@
   let availableAmount   = 0;
   let countdownInterval = null;
 
-  async function loadWithdrawalPage() {
+  async function loadPage() {
     const res = await api.get('/withdrawals/limit');
-    if (!res || !res.ok) {
-      showAlert('Failed to load withdrawal info. Please refresh.', 'error'); return;
-    }
+    if (!res || !res.ok) { showAlert('Failed to load. Please refresh.', 'error'); return; }
 
     const d = res.data;
     availableAmount = d.availableNow;
 
-    // ── Summary Banner ──────────────────────────────────────────────────────
+    // Summary
     document.getElementById('b-total-approved').textContent  = 'ETB ' + formatMoney(d.totalApprovedDeposit);
     document.getElementById('b-daily-limit').textContent     = 'ETB ' + formatMoney(d.dailyWithdrawalLimit);
     document.getElementById('b-total-completed').textContent = 'ETB ' + formatMoney(d.totalCompletedWithdraw);
     document.getElementById('b-available').textContent       = 'ETB ' + formatMoney(d.availableNow);
-    // (direct/invitation allowance elements removed from HTML — no longer set here)
 
-    // ── Cooldown section ────────────────────────────────────────────────────
-    renderCooldown(d);
-
-    // ── Form section ────────────────────────────────────────────────────────
-    const container = document.getElementById('form-container');
-
-    if (!d.canWithdraw) {
-      document.getElementById('form-card').style.display = 'none'; return;
+    // 24-hour lock check
+    if (!d.canWithdraw && d.lockUntil) {
+      showLocked(d);
+    } else {
+      showOpen(d);
     }
-    document.getElementById('form-card').style.display = 'block';
-
-    if (d.totalApprovedDeposit === 0) {
-      container.innerHTML = `
-        <div class="alert alert-warning">
-          <i class="fas fa-exclamation-triangle"></i>
-          <strong> No approved deposits found.</strong><br>
-          Please make a deposit first and wait for admin approval.
-          <br><br>
-          <a href="deposit.html" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus-circle"></i> Make a Deposit
-          </a>
-        </div>`;
-      return;
-    }
-
-    if (d.availableNow <= 0) {
-      container.innerHTML = `
-        <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:var(--radius);padding:20px 24px;">
-          <div style="display:flex;align-items:flex-start;gap:12px;">
-            <i class="fas fa-exclamation-circle" style="color:#d97706;font-size:1.3rem;flex-shrink:0;margin-top:2px;"></i>
-            <div>
-              <strong style="color:#92400e;font-size:1rem;">No Available Withdrawal Amount</strong>
-              <p style="color:#78350f;font-size:.9rem;margin-top:8px;margin-bottom:8px;">
-                Your daily limit is <strong>ETB ${formatMoney(d.dailyWithdrawalLimit)}</strong>,
-                but you have pending or approved withdrawal request(s) totalling
-                <strong>ETB ${formatMoney(d.reservedAmount)}</strong> that are reserving your funds.
-              </p>
-              <p style="color:#78350f;font-size:.88rem;">
-                Wait for the admin to process your existing request, or check your
-                <a href="transaction-history.html" style="color:var(--primary);font-weight:600;">Transaction History</a>
-                to see the status.
-              </p>
-            </div>
-          </div>
-        </div>`;
-      return;
-    }
-
-    container.innerHTML = `
-      <div class="info-box">
-        <p><i class="fas fa-university"></i> Withdrawal Payment Method</p>
-        <ul>
-          <li>Withdrawals are sent to your <strong>CBE</strong> account only.</li>
-          <li>Admin manually transfers funds after approval.</li>
-          <li>24-hour cooldown starts after a withdrawal is <strong>Completed</strong>.</li>
-        </ul>
-      </div>
-
-      <form id="withdraw-form" novalidate>
-        <div class="form-group">
-          <label class="form-label">
-            Withdrawal Amount (ETB) <span style="color:var(--danger);">*</span>
-          </label>
-          <input type="number" id="w-amount" class="form-control"
-            step="0.01" min="1" max="${d.availableNow}"
-            placeholder="Max: ETB ${formatMoney(d.availableNow)}" required>
-          <p class="form-text">
-            Limit: <strong>ETB ${formatMoney(d.dailyWithdrawalLimit)}</strong>
-            ${d.reservedAmount > 0
-              ? ` — Reserved: ETB ${formatMoney(d.reservedAmount)}` : ''}
-            — <strong style="color:var(--success);">Available: ETB ${formatMoney(d.availableNow)}</strong>
-          </p>
-          <p id="amount-warning"
-            style="display:none;color:var(--danger);font-size:.85rem;margin-top:4px;">
-            <i class="fas fa-exclamation-circle"></i> Exceeds your available withdrawal limit.
-          </p>
-        </div>
-
-        <div style="background:#f8fafc;border:1px solid var(--border);
-            border-radius:var(--radius);padding:20px;margin-bottom:20px;">
-          <p style="font-weight:700;margin-bottom:16px;color:var(--dark);">
-            <i class="fas fa-credit-card" style="color:var(--primary);"></i>
-            Your CBE Bank Account Details
-          </p>
-          <div class="form-group">
-            <label class="form-label">Bank Name</label>
-            <input type="text" class="form-control" value="Commercial Bank of Ethiopia (CBE)"
-              readonly style="background:#e9ecef;color:var(--gray);cursor:not-allowed;">
-          </div>
-          <div class="form-group">
-            <label class="form-label">
-              Your CBE Account Number <span style="color:var(--danger);">*</span>
-            </label>
-            <input type="text" id="w-cbe-number" class="form-control"
-              placeholder="e.g. 1000520628798" required>
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label">
-              CBE Account Holder Name <span style="color:var(--danger);">*</span>
-            </label>
-            <input type="text" id="w-cbe-holder" class="form-control"
-              placeholder="Full name as registered on your CBE account" required>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-block"
-          id="withdraw-btn" style="font-size:1rem;padding:14px;">
-          <i class="fas fa-paper-plane"></i> Submit Withdrawal Request
-        </button>
-      </form>`;
-
-    document.getElementById('w-amount').addEventListener('input', function () {
-      const val  = parseFloat(this.value) || 0;
-      const warn = document.getElementById('amount-warning');
-      warn.style.display = val > availableAmount ? 'block' : 'none';
-      this.setCustomValidity(val > availableAmount ? 'Exceeds limit' : '');
-    });
-
-    document.getElementById('withdraw-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn  = document.getElementById('withdraw-btn');
-      setLoading(btn, true);
-
-      const amount          = parseFloat(document.getElementById('w-amount').value);
-      const cbeAccountNumber = document.getElementById('w-cbe-number').value.trim();
-      const cbeAccountHolder = document.getElementById('w-cbe-holder').value.trim();
-
-      if (!amount || amount <= 0) {
-        showAlert('Please enter a valid amount.', 'error'); setLoading(btn, false); return;
-      }
-      if (amount > availableAmount) {
-        showAlert(`Exceeds available limit. Max: ETB ${formatMoney(availableAmount)}`, 'error');
-        setLoading(btn, false); return;
-      }
-      if (!cbeAccountNumber) {
-        showAlert('Please enter your CBE account number.', 'error'); setLoading(btn, false); return;
-      }
-      if (!cbeAccountHolder) {
-        showAlert('Please enter your CBE account holder name.', 'error'); setLoading(btn, false); return;
-      }
-
-      const result = await api.post('/withdrawals', { amount, cbeAccountNumber, cbeAccountHolder });
-      setLoading(btn, false);
-      if (!result) return;
-
-      if (result.ok) {
-        showAlert('✅ Withdrawal request submitted! Awaiting admin approval.', 'success');
-        setTimeout(() => window.location.href = 'transaction-history.html', 2500);
-      } else {
-        showAlert(result.data.message || 'Failed to submit.', 'error');
-      }
-    });
   }
 
-  // ── Cooldown renderer ────────────────────────────────────────────────────────
-  function renderCooldown(d) {
-    const section = document.getElementById('cooldown-section');
+  // ── LOCKED — show countdown ────────────────────────────────────────────────
+  function showLocked(d) {
+    document.getElementById('form-card').style.display = 'none';
     if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
 
-    if (d.canWithdraw) {
-      section.innerHTML = d.lastCompletedAt
-        ? `<div class="can-withdraw-banner">
-            <i class="fas fa-check-circle" style="color:var(--success);font-size:1.6rem;flex-shrink:0;"></i>
-            <div>
-              <strong style="color:#065f46;font-size:.95rem;">
-                ✅ You can submit a withdrawal request now!
-              </strong>
-              <p style="font-size:.82rem;color:#047857;margin-top:3px;">
-                Last lock expired: ${formatDate(d.lastCompletedAt)}
-              </p>
-            </div>
-          </div>`
-        : '';
-      return;
-    }
-
-    // Active countdown — use lockUntil when available
-    const nextAt = new Date(d.lockUntil || d.nextEligibleAt);
+    const nextAt = new Date(d.lockUntil);
 
     function tick() {
       const now    = new Date();
@@ -503,15 +220,15 @@
 
       if (msLeft <= 0) {
         clearInterval(countdownInterval); countdownInterval = null;
-        section.innerHTML = `
-          <div class="can-withdraw-banner">
+        document.getElementById('status-section').innerHTML = `
+          <div class="open-banner">
             <i class="fas fa-check-circle" style="color:var(--success);font-size:1.6rem;flex-shrink:0;"></i>
-            <strong style="color:#065f46;">
-              ✅ Your 24-hour window has ended. You can submit a new withdrawal request!
-            </strong>
+            <div>
+              <strong style="color:#065f46;">✅ Withdrawal is now OPEN!</strong>
+              <p style="font-size:.85rem;color:#047857;margin-top:3px;">Your 24-hour window has ended. You can submit a new request.</p>
+            </div>
           </div>`;
-        document.getElementById('form-card').style.display = 'block';
-        loadWithdrawalPage();
+        loadPage(); // reload to show form
         return;
       }
 
@@ -519,35 +236,24 @@
       const m   = Math.floor((msLeft % (1000*60*60)) / (1000*60));
       const sec = Math.floor((msLeft % (1000*60)) / 1000);
 
-      section.innerHTML = `
-        <div class="cooldown-banner">
-          <div class="cooldown-top">
-            <span class="cd-emoji">⏳</span>
+      document.getElementById('status-section').innerHTML = `
+        <div class="lock-banner">
+          <div class="lock-top">
+            <span style="font-size:2.2rem;">⏳</span>
             <div>
-              <h4><i class="fas fa-lock"></i> 24-Hour Withdrawal Lock Active</h4>
-              <p>You submitted a withdrawal request. The 24-hour lock started at request submission — wait until it expires before submitting another.</p>
-              <p style="margin-top:4px;">
-                <strong>Lock started:</strong> ${formatDate(d.lockedAt || d.lastCompletedAt)}
-              </p>
+              <h4><i class="fas fa-lock"></i> Withdrawal Locked — 24-Hour Timer Active</h4>
+              <p>You submitted a withdrawal request. The 24-hour timer runs on the server and continues even when you logout or change devices.</p>
+              <p style="margin-top:4px;"><strong>Submitted at:</strong> ${formatDate(d.lockedAt)}</p>
             </div>
           </div>
-          <div class="cd-time-row">
-            <div class="cd-box">
-              <div class="cd-num">${String(h).padStart(2,'0')}</div>
-              <div class="cd-label">Hours</div>
-            </div>
-            <div class="cd-box">
-              <div class="cd-num">${String(m).padStart(2,'0')}</div>
-              <div class="cd-label">Minutes</div>
-            </div>
-            <div class="cd-box">
-              <div class="cd-num">${String(sec).padStart(2,'0')}</div>
-              <div class="cd-label">Seconds</div>
-            </div>
+          <div class="cd-row">
+            <div class="cd-box"><div class="cd-num">${String(h).padStart(2,'0')}</div><div class="cd-label">Hours</div></div>
+            <div class="cd-box"><div class="cd-num">${String(m).padStart(2,'0')}</div><div class="cd-label">Minutes</div></div>
+            <div class="cd-box"><div class="cd-num">${String(sec).padStart(2,'0')}</div><div class="cd-label">Seconds</div></div>
           </div>
           <div class="cd-next">
             <i class="fas fa-calendar-alt"></i>
-            <strong>Next eligible:</strong> ${formatDate(nextAt)}
+            <strong>Next withdrawal available:</strong> ${formatDate(nextAt)}
           </div>
         </div>`;
     }
@@ -556,11 +262,142 @@
     countdownInterval = setInterval(tick, 1000);
   }
 
-  loadWithdrawalPage();
+  // ── OPEN — show form ───────────────────────────────────────────────────────
+  function showOpen(d) {
+    if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+
+    // Status badge
+    const statusHtml = d.lockedAt
+      ? `<div class="open-banner">
+          <i class="fas fa-check-circle" style="color:var(--success);font-size:1.4rem;flex-shrink:0;"></i>
+          <div>
+            <strong style="color:#065f46;">🔓 Withdrawal OPEN</strong>
+            <p style="font-size:.82rem;color:#047857;margin-top:2px;">Last request: ${formatDate(d.lockedAt)}</p>
+          </div>
+        </div>`
+      : '';
+
+    document.getElementById('status-section').innerHTML = statusHtml;
+
+    // No deposits yet
+    if (d.totalApprovedDeposit === 0) {
+      document.getElementById('form-card').style.display = 'none';
+      document.getElementById('status-section').innerHTML += `
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <strong> No approved deposits.</strong> Please deposit funds first.
+          <br><br>
+          <a href="deposit.html" class="btn btn-primary btn-sm"><i class="fas fa-plus-circle"></i> Make a Deposit</a>
+        </div>`;
+      return;
+    }
+
+    // No available amount
+    if (d.availableNow <= 0) {
+      document.getElementById('form-card').style.display = 'none';
+      document.getElementById('status-section').innerHTML += `
+        <div class="alert alert-warning">
+          <i class="fas fa-clock"></i>
+          <strong> No available withdrawal amount.</strong>
+          Your daily limit of ETB ${formatMoney(d.dailyWithdrawalLimit)} has been used.
+        </div>`;
+      return;
+    }
+
+    // Show form
+    document.getElementById('form-card').style.display = 'block';
+    document.getElementById('form-container').innerHTML = `
+      <div class="info-box">
+        <p><i class="fas fa-university"></i> Withdrawal to CBE Account</p>
+        <ul>
+          <li>Withdrawals are sent to your <strong>CBE</strong> account only.</li>
+          <li>24-hour timer starts immediately when you submit — runs on server.</li>
+          <li>After 24 hours, withdrawal opens automatically every day.</li>
+        </ul>
+      </div>
+
+      <form id="withdraw-form" novalidate>
+        <div class="form-group">
+          <label class="form-label">Amount (ETB) <span style="color:var(--danger);">*</span></label>
+          <input type="number" id="w-amount" class="form-control"
+            step="0.01" min="1" max="${d.availableNow}"
+            placeholder="Max: ETB ${formatMoney(d.availableNow)}" required>
+          <p class="form-text">
+            Daily limit: <strong>ETB ${formatMoney(d.dailyWithdrawalLimit)}</strong>
+            &nbsp;—&nbsp;
+            <strong style="color:var(--success);">Available: ETB ${formatMoney(d.availableNow)}</strong>
+          </p>
+          <p id="amount-warning" style="display:none;color:var(--danger);font-size:.85rem;margin-top:4px;">
+            <i class="fas fa-exclamation-circle"></i> Exceeds your available limit.
+          </p>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+          <p style="font-weight:700;margin-bottom:16px;color:var(--dark);">
+            <i class="fas fa-credit-card" style="color:var(--primary);"></i> Your CBE Account Details
+          </p>
+          <div class="form-group">
+            <label class="form-label">Bank Name</label>
+            <input type="text" class="form-control" value="Commercial Bank of Ethiopia (CBE)"
+              readonly style="background:#e9ecef;color:var(--gray);cursor:not-allowed;">
+          </div>
+          <div class="form-group">
+            <label class="form-label">CBE Account Number <span style="color:var(--danger);">*</span></label>
+            <input type="text" id="w-cbe-number" class="form-control" placeholder="e.g. 1000520628798" required>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Account Holder Name <span style="color:var(--danger);">*</span></label>
+            <input type="text" id="w-cbe-holder" class="form-control" placeholder="Full name on CBE account" required>
+          </div>
+        </div>
+
+        <div class="alert alert-info" style="margin-bottom:20px;">
+          <i class="fas fa-clock"></i>
+          <strong> Note:</strong> As soon as you submit, the <strong>24-hour timer starts on the server</strong>.
+          You can withdraw again exactly 24 hours later — every day.
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="withdraw-btn" style="font-size:1rem;padding:14px;">
+          <i class="fas fa-paper-plane"></i> Submit Withdrawal Request
+        </button>
+      </form>`;
+
+    // Live validation
+    document.getElementById('w-amount').addEventListener('input', function() {
+      const val  = parseFloat(this.value) || 0;
+      const warn = document.getElementById('amount-warning');
+      warn.style.display = val > availableAmount ? 'block' : 'none';
+      this.setCustomValidity(val > availableAmount ? 'Exceeds limit' : '');
+    });
+
+    // Submit
+    document.getElementById('withdraw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn              = document.getElementById('withdraw-btn');
+      const amount           = parseFloat(document.getElementById('w-amount').value);
+      const cbeAccountNumber = document.getElementById('w-cbe-number').value.trim();
+      const cbeAccountHolder = document.getElementById('w-cbe-holder').value.trim();
+
+      if (!amount || amount <= 0)        { showAlert('Enter a valid amount.', 'error'); return; }
+      if (amount > availableAmount)      { showAlert(`Max: ETB ${formatMoney(availableAmount)}`, 'error'); return; }
+      if (!cbeAccountNumber)             { showAlert('Enter your CBE account number.', 'error'); return; }
+      if (!cbeAccountHolder)             { showAlert('Enter your CBE account holder name.', 'error'); return; }
+
+      setLoading(btn, true);
+      const result = await api.post('/withdrawals', { amount, cbeAccountNumber, cbeAccountHolder });
+      setLoading(btn, false);
+      if (!result) return;
+
+      if (result.ok) {
+        showAlert('✅ Withdrawal submitted! 24-hour timer started on the server.', 'success');
+        setTimeout(() => window.location.reload(), 2000);
+      } else {
+        showAlert(result.data.message || 'Failed.', 'error');
+      }
+    });
+  }
+
+  loadPage();
 </script>
 </body>
 </html>
-
-
-
-
